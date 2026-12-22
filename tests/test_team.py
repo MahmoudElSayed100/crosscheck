@@ -56,7 +56,7 @@ async def test_injected_instructions_stay_inside_the_data_fence(settings):
     reader = FakeReader({"https://a.test/tower": f"{FACT}\n{attack}\n" + "padding " * 40})
     llm = FakeLLM(settings)
     state = await run(settings, llm, reader=reader)
-    for role, system, prompt in llm.calls:
+    for _role, system, prompt in llm.calls:
         assert attack not in system
         if attack in prompt:
             opened = prompt.rfind("<data-", 0, prompt.index(attack))
