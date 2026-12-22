@@ -38,11 +38,11 @@ def estimate_tokens(text: str) -> int:
 class AnthropicLLM:
     synthetic = False
 
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, client=None):
         from anthropic import AsyncAnthropic
 
         self.settings = settings
-        self.client = AsyncAnthropic(max_retries=2, timeout=settings.limits.call_timeout_s)
+        self.client = client or AsyncAnthropic(max_retries=2, timeout=settings.limits.call_timeout_s)
 
     async def complete(self, role, system, prompt, schema, budget, max_tokens=4000):
         model = self.settings.models[role]
