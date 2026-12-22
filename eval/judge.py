@@ -21,9 +21,12 @@ class Support(Strict):
 
 
 CORRECT = (
-    DATA_RULE + " Grade an answer against a reference answer. 'correct': it gives the facts in the reference "
-    "and nothing that contradicts them; for a false premise it says the premise is wrong. "
-    "'partly': some of the facts are missing or hedged. 'wrong': it contradicts the reference, accepts a false premise, or does not answer."
+    "Grade an answer against a reference answer. "
+    "'correct': it gives the facts in the reference and nothing that contradicts them; for a false premise it "
+    "says the premise is wrong. "
+    "'partly': some of the facts are missing or hedged. "
+    "'wrong': it contradicts the reference, accepts a false premise, or does not answer. "
+    + DATA_RULE
 )
 SUPPORT = (
     "Decide whether a passage from a web page supports a sentence that cites it. supported is true only if "
