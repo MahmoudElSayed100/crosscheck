@@ -1,0 +1,46 @@
+# Model names live here and nowhere else.
+models:
+  planner: claude-sonnet-5-6
+  searcher: claude-haiku-5-5   # bulk work: reading pages and pulling out claims
+  skeptic: claude-sonnet-5-6
+  writer: claude-sonnet-5-6
+  single: claude-sonnet-5-6    # the single-agent baseline in the evaluation
+  judge: claude-sonnet-5-6
+  search: claude-haiku-5-5     # only used by the anthropic search provider
+
+# USD per million tokens (input, output). Check against the pricing page before a paid batch.
+prices:
+  claude-sonnet-5-6: [2.00, 10.00]
+  claude-haiku-5-5: [0.10, 0.50]
+  claude-sonnet-5: [2.00, 10.00]
+  claude-opus-4-8: [5.00, 25.00]
+  default: [5.00, 25.00]       # anything not listed (for example a fallback model)
+search_price_usd: 0.01         # per anthropic web search; wikipedia is free
+
+search:
+  provider: anthropic          # anthropic | wikipedia
+  results: 5
+
+reader:
+  timeout_s: 10
+  max_bytes: 2000000
+  max_chars: 16000
+  user_agent: "CrosscheckResearchBot/0.1 (research demo)"
+
+limits:
+  max_subquestions: 5
+  pages_per_search: 2
+  claims_per_search: 3
+  max_recheck_rounds: 2
+  max_rechecks_per_round: 3
+  concurrency: 4
+  call_timeout_s: 120
+  retries: 1
+
+budget:                        # hard caps for one run
+  max_usd: 1.50
+  max_tokens: 600000
+  max_seconds: 600
+
+batch:
+  max_usd: 25.00               # hard cap for an evaluation or recording batch
