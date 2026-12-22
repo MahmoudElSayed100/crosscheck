@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Protocol
 from urllib.parse import quote
 
@@ -33,14 +34,23 @@ class WikipediaSearch:
         self.client = client or httpx.AsyncClient(
             timeout=settings.reader.timeout_s, headers={"User-Agent": settings.reader.user_agent}
         )
+        self.one_at_a_time = asyncio.Lock()  # their API etiquette asks for serial requests
+
+    async def _get(self, params: dict) -> httpx.Response:
+        """One request, waiting as told when rate limited."""
+        async with self.one_at_a_time:
+            for attempt in range(3):
+                r = await self.client.get("https://en.wikipedia.org/w/api.php", params=params)
+                if r.status_code != 429 or attempt == 2:
+                    return r
+                wait = r.headers.get("retry-after", "")
+                await asyncio.sleep(min(int(wait) if wait.isdigit() else 5, 30))
+        return r
 
     async def search(self, query, budget):
         try:
-            r = await self.client.get(
-                "https://en.wikipedia.org/w/api.php",
-                params={"action": "query", "list": "search", "srsearch": query[:300], "srlimit": self.n,
-                        "format": "json"},
-            )
+            r = await self._get({"action": "query", "list": "search", "srsearch": query[:300],
+                                 "srlimit": self.n, "format": "json"})
             r.raise_for_status()
             hits = r.json()["query"]["search"]
         except (httpx.HTTPError, KeyError, ValueError) as e:

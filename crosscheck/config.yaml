@@ -24,7 +24,7 @@ search:
 reader:
   timeout_s: 10
   max_bytes: 2000000
-  max_chars: 16000
+  max_chars: 40000
   user_agent: "CrosscheckResearchBot/0.1 (research demo)"
 
 limits:

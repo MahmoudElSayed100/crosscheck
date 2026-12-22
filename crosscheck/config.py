@@ -19,7 +19,7 @@ class SearchCfg(BaseModel):
 class ReaderCfg(BaseModel):
     timeout_s: float = 10
     max_bytes: int = 2_000_000
-    max_chars: int = 16_000
+    max_chars: int = 40_000
     user_agent: str = "CrosscheckResearchBot/0.1"
 
 
