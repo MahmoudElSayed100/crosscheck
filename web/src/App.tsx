@@ -89,7 +89,9 @@ export default function App() {
       )}
 
       {run.error && <p role="alert">{run.error}</p>}
-      {state.synthetic && <p className="banner">Test fixture, not a real run. No model or web page was used.</p>}
+      {state.synthetic && (
+        <p className="banner">Sample data, not a real run. No AI model was called: the steps and verdicts were written by hand.</p>
+      )}
 
       {!state.question && !run.live ? (
         <p className="empty">
@@ -104,15 +106,19 @@ export default function App() {
       ) : (
         <main>
           <div className="question">
-            <span className="badge">{run.live ? "Live" : "Recorded run"}</span>
+            <span className="badge">{run.live ? "Live" : state.synthetic ? "Sample" : "Recorded run"}</span>
             <h2>{state.question}</h2>
           </div>
 
           <dl className="meter">
             <div><dt>Status</dt><dd>{state.status}</dd></div>
-            <div><dt>Time</dt><dd>{state.elapsed.toFixed(0)} s</dd></div>
-            <div><dt>Cost</dt><dd>${state.usage.cost_usd.toFixed(3)}</dd></div>
-            <div><dt>Tokens</dt><dd>{(state.usage.input_tokens + state.usage.output_tokens).toLocaleString("en")}</dd></div>
+            {!state.synthetic && (
+              <>
+                <div><dt>Time</dt><dd>{state.elapsed.toFixed(0)} s</dd></div>
+                <div><dt>Cost</dt><dd>${state.usage.cost_usd.toFixed(3)}</dd></div>
+                <div><dt>Tokens</dt><dd>{(state.usage.input_tokens + state.usage.output_tokens).toLocaleString("en")}</dd></div>
+              </>
+            )}
             <div className="ok"><dt>Supported</dt><dd>{count("supported")}</dd></div>
             <div className="warn"><dt>Disputed</dt><dd>{count("disputed")}</dd></div>
             <div className="bad"><dt>Unsupported</dt><dd>{count("unsupported")}</dd></div>

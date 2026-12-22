@@ -1,5 +1,9 @@
+import json
+
 from crosscheck.budget import Budget
+from crosscheck.events import read_jsonl
 from crosscheck.fake import FakeLLM, FakeReader, FakeSearch
+from crosscheck.runtime import RECORDINGS
 from crosscheck.team import run_research
 from eval.judge import Correctness, Support, judge_run
 from eval.report import END, PENDING, START, chart, hand_check, summarise, table, with_table
@@ -44,3 +48,11 @@ def test_variants_are_compared_on_shared_questions_only():
 def test_with_no_results_the_table_says_so():
     assert table(summarise([])) == PENDING
     assert with_table(f"a\n{START}\nold\n{END}\nb", "new") == f"a\n{START}\nnew\n{END}\nb"
+
+
+def test_every_hand_written_recording_says_it_is_a_sample():
+    index = json.loads((RECORDINGS / "index.json").read_text())
+    for entry in index:
+        first = read_jsonl(RECORDINGS / f"{entry['run_id']}.jsonl")[0]
+        if first.data["synthetic"]:
+            assert entry["question"].startswith("Sample (not a real run)")

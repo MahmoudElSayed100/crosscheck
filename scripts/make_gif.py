@@ -11,6 +11,7 @@ Needs ffmpeg on the PATH.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -30,7 +31,7 @@ def main() -> None:
     best = max(index, key=lambda r: (r["disputed"], r["unsupported"]))
     run_id = sys.argv[1] if len(sys.argv) > 1 else best["run_id"]
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(executable_path=os.environ.get("CHROME_PATH"))
         page = browser.new_page(viewport={"width": 1100, "height": 720})
         page.goto(URL)
         page.wait_for_selector("select")

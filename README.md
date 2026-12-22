@@ -4,11 +4,15 @@
 
 <!-- live demo link and CI badge go here when the repository is published -->
 
+![Sample walkthrough of the live board (sample data, not a real run)](docs/demo.gif)
+
+*Sample data, not a real run: no model was called. The quotes are from Wikipedia; the plan, verdicts and report were written by hand to show how the system works.*
+
 ## Why this is interesting
 
 - **The fact-checker cannot be talked round.** The Skeptic sees the claim and the source, never the searcher's reasoning. A quote that is not on the page word for word is rejected by code before any model is asked.
 - **The orchestrator is code, not a model.** Budgets, retries, deadlines and the limit of two recheck rounds are enforced, not requested in a prompt. A run that hits a limit ends with a report labelled partial.
-- **It measures itself.** 25 questions, nine with false premises, run three ways: one agent, the team without the Skeptic, and the full team. The point is to find out whether the Skeptic earns its cost.
+- **It is built to measure itself.** 25 questions, nine with false premises, run three ways: one agent, the team without the Skeptic, and the full team, to find out whether the Skeptic earns its cost. The evaluation has not been run yet.
 
 ## How it works
 
@@ -50,7 +54,7 @@ python -m eval.run
 
 ## Quickstart
 
-Replay recorded runs, no key needed. Python 3.11 or newer.
+Replay the sample walkthrough, no key needed. Python 3.11 or newer.
 
 ```bash
 pip install .
@@ -86,6 +90,7 @@ Models, limits, prices and the search provider are set in [`crosscheck/config.ya
 
 ## Limitations
 
+- It has not yet been run end to end on the real Claude API: the tests use a scripted stand-in for the model. Wikipedia search and page reading have been tried against the real site.
 - The Skeptic is a language model. It can be wrong, and so can the judge used in the evaluation.
 - "Supported" means the cited page says so, not that the page is right.
 - The counter-source search reads one other page. A contradiction elsewhere will be missed.
@@ -103,7 +108,7 @@ pip install -e ".[dev]" && pytest && ruff check .
 cd web && npm ci && npm test && npm run build     # the built UI is committed in crosscheck/static
 ```
 
-Tests use a scripted stand-in for the model. Runs made with it are marked as test fixtures and are never presented as results.
+Tests use a scripted stand-in for the model. The same stand-in builds the sample walkthrough (`python scripts/make_walkthrough.py`). Runs made with it are marked as sample data and are never counted as results.
 
 ## Licence
 

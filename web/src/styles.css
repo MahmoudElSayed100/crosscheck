@@ -44,7 +44,7 @@ button:disabled { opacity: 0.6; cursor: default; }
 .ask input { flex: 1; min-width: 220px; }
 .ask button { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .ask p { width: 100%; margin: 0; color: var(--bad); }
-.banner { border: 2px dashed var(--bad); color: var(--bad); border-radius: 8px; padding: 8px 12px;
+.banner { position: sticky; top: 0; z-index: 10; background: var(--paper); border: 2px dashed var(--bad); color: var(--bad); border-radius: 8px; padding: 8px 12px;
   font-weight: 700; text-align: center; }
 .empty { color: var(--soft); padding: 48px 0; text-align: center; }
 

@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "run_id": "sample-everest",
+    "question": "Sample (not a real run): How tall is Mount Everest, and is it really the tallest mountain?",
+    "status": "complete",
+    "claims": 5,
+    "disputed": 1,
+    "unsupported": 1,
+    "cost_usd": 0,
+    "seconds": 0,
+    "synthetic": true
+  }
+]
