@@ -1,0 +1,254 @@
+{
+ "run_id": "fixture",
+ "question": "How tall is the tower?",
+ "mode": "team",
+ "synthetic": true,
+ "status": "complete",
+ "partial_reason": null,
+ "sub_questions": [
+  {
+   "question": "part 0",
+   "search_query": "query 0",
+   "evidence_needed": "a source"
+  },
+  {
+   "question": "part 1",
+   "search_query": "query 1",
+   "evidence_needed": "a source"
+  },
+  {
+   "question": "part 2",
+   "search_query": "query 2",
+   "evidence_needed": "a source"
+  }
+ ],
+ "searches": {
+  "s0-0": {
+   "search_id": "s0-0",
+   "sub_question": "part 0",
+   "query": "query 0",
+   "parent_claim": null,
+   "status": "done",
+   "results": [
+    {
+     "url": "https://a.test/tower",
+     "title": "https://a.test/tower"
+    },
+    {
+     "url": "https://b.test/tower",
+     "title": "https://b.test/tower"
+    }
+   ]
+  },
+  "s0-1": {
+   "search_id": "s0-1",
+   "sub_question": "part 1",
+   "query": "query 1",
+   "parent_claim": null,
+   "status": "done",
+   "results": [
+    {
+     "url": "https://a.test/tower",
+     "title": "https://a.test/tower"
+    },
+    {
+     "url": "https://b.test/tower",
+     "title": "https://b.test/tower"
+    }
+   ]
+  },
+  "s0-2": {
+   "search_id": "s0-2",
+   "sub_question": "part 2",
+   "query": "query 2",
+   "parent_claim": null,
+   "status": "done",
+   "results": [
+    {
+     "url": "https://a.test/tower",
+     "title": "https://a.test/tower"
+    },
+    {
+     "url": "https://b.test/tower",
+     "title": "https://b.test/tower"
+    }
+   ]
+  },
+  "s1-0": {
+   "search_id": "s1-0",
+   "sub_question": "Settle this claim, which is disputed: The tower is 330 metres tall according to its operator.",
+   "query": "The tower is 330 metres tall according to its operator.",
+   "parent_claim": "s0-0-c0",
+   "status": "done",
+   "results": [
+    {
+     "url": "https://a.test/tower",
+     "title": "https://a.test/tower"
+    },
+    {
+     "url": "https://b.test/tower",
+     "title": "https://b.test/tower"
+    }
+   ]
+  },
+  "s1-1": {
+   "search_id": "s1-1",
+   "sub_question": "Settle this claim, which is unsupported: The tower is 900 metres tall according to its operator.",
+   "query": "The tower is 900 metres tall according to its operator.",
+   "parent_claim": "s0-1-c0",
+   "status": "done",
+   "results": [
+    {
+     "url": "https://a.test/tower",
+     "title": "https://a.test/tower"
+    },
+    {
+     "url": "https://b.test/tower",
+     "title": "https://b.test/tower"
+    }
+   ]
+  },
+  "s2-0": {
+   "search_id": "s2-0",
+   "sub_question": "Settle this claim, which is unsupported: The tower is 330 metres tall according to its operator.",
+   "query": "The tower is 330 metres tall according to its operator.",
+   "parent_claim": "s1-0-c0",
+   "status": "done",
+   "results": [
+    {
+     "url": "https://a.test/tower",
+     "title": "https://a.test/tower"
+    },
+    {
+     "url": "https://b.test/tower",
+     "title": "https://b.test/tower"
+    }
+   ]
+  },
+  "s2-1": {
+   "search_id": "s2-1",
+   "sub_question": "Settle this claim, which is unsupported: The tower is 330 metres tall according to its operator.",
+   "query": "The tower is 330 metres tall according to its operator.",
+   "parent_claim": "s1-1-c0",
+   "status": "done",
+   "results": [
+    {
+     "url": "https://a.test/tower",
+     "title": "https://a.test/tower"
+    },
+    {
+     "url": "https://b.test/tower",
+     "title": "https://b.test/tower"
+    }
+   ]
+  }
+ },
+ "sources": {
+  "src-7793629c": {
+   "source_id": "src-7793629c",
+   "url": "https://a.test/tower",
+   "title": "https://a.test/tower"
+  },
+  "src-a42ca24d": {
+   "source_id": "src-a42ca24d",
+   "url": "https://b.test/tower",
+   "title": "https://b.test/tower"
+  }
+ },
+ "claims": {
+  "s0-0-c0": {
+   "claim_id": "s0-0-c0",
+   "search_id": "s0-0",
+   "text": "The tower is 330 metres tall according to its operator.",
+   "quote": "The tower is 330 metres tall according to its operator.",
+   "source_id": "src-7793629c",
+   "url": "https://a.test/tower",
+   "parent_claim": null,
+   "verdict": "disputed",
+   "reason": "Read from the passage.",
+   "counter": {
+    "url": "https://b.test/tower",
+    "title": "https://b.test/tower",
+    "quote": "The tower is 312 metres tall according to an older guide."
+   }
+  },
+  "s0-1-c0": {
+   "claim_id": "s0-1-c0",
+   "search_id": "s0-1",
+   "text": "The tower is 900 metres tall according to its operator.",
+   "quote": "The tower is 900 metres tall according to its operator.",
+   "source_id": "src-7793629c",
+   "url": "https://a.test/tower",
+   "parent_claim": null,
+   "verdict": "unsupported",
+   "reason": "The quoted sentence is not on the source page.",
+   "counter": null
+  },
+  "s0-2-c0": {
+   "claim_id": "s0-2-c0",
+   "search_id": "s0-2",
+   "text": "The tower was completed in 1889 for a world fair.",
+   "quote": "The tower was completed in 1889 for a world fair.",
+   "source_id": "src-7793629c",
+   "url": "https://a.test/tower",
+   "parent_claim": null,
+   "verdict": "supported",
+   "reason": "Read from the passage.",
+   "counter": null
+  },
+  "s1-0-c0": {
+   "claim_id": "s1-0-c0",
+   "search_id": "s1-0",
+   "text": "The tower is 330 metres tall according to its operator.",
+   "quote": "The tower is 330 metres tall according to its operator.",
+   "source_id": "src-a42ca24d",
+   "url": "https://b.test/tower",
+   "parent_claim": "s0-0-c0",
+   "verdict": "unsupported",
+   "reason": "The quoted sentence is not on the source page.",
+   "counter": null
+  },
+  "s1-1-c0": {
+   "claim_id": "s1-1-c0",
+   "search_id": "s1-1",
+   "text": "The tower is 330 metres tall according to its operator.",
+   "quote": "The tower is 330 metres tall according to its operator.",
+   "source_id": "src-a42ca24d",
+   "url": "https://b.test/tower",
+   "parent_claim": "s0-1-c0",
+   "verdict": "unsupported",
+   "reason": "The quoted sentence is not on the source page.",
+   "counter": null
+  }
+ },
+ "failures": [],
+ "usage": {
+  "input_tokens": 11000,
+  "output_tokens": 2200,
+  "searches": 0,
+  "cost_usd": 0.0174
+ },
+ "report": {
+  "short_answer": [
+   {
+    "text": "An answer.",
+    "claim_ids": [
+     "s0-2-c0"
+    ]
+   }
+  ],
+  "details": [
+   {
+    "text": "Detail s0-2-c0.",
+    "claim_ids": [
+     "s0-2-c0"
+    ]
+   }
+  ],
+  "disagreements": [],
+  "by": "writer",
+  "partial": null
+ },
+ "round": 2,
+ "elapsed": 0.035
+}

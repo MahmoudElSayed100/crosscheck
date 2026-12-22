@@ -48,7 +48,7 @@ class FakeLLM:
 
     def _Findings(self, prompt):
         sid = re.search(r"source_id: (\S+)", prompt).group(1)
-        line = next(ln for ln in prompt.split(f"source_id: {sid}")[1].splitlines() if "tower is" in ln)
+        line = next(ln for ln in prompt.split(f"source_id: {sid}")[1].splitlines() if re.search("tower (is|was)", ln))
         return Findings(claims=[FoundClaim(text=line, source_id=sid, quote=line)])
 
     def _Judgement(self, prompt):

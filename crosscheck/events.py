@@ -18,6 +18,7 @@ EVENT_TYPES = {
     "search_results",
     "page_read",
     "page_failed",
+    "search_finished",
     "claim_proposed",
     "claim_checked",
     "recheck_started",

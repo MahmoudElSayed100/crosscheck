@@ -178,3 +178,19 @@ async def test_resume_after_a_crash_skips_finished_work(settings, tmp_path):
         state = await run(settings, llm, run_id="r1", checkpointer=saver, log=EventLog("r1", store))
     assert state["status"] == "complete"
     assert [role for role, _, _ in llm.calls] == ["writer"], "planning, searching and checking were kept"
+
+
+async def test_recheck_reads_a_different_page_and_drops_repeated_evidence(settings):
+    settings.limits.pages_per_search = 1
+
+    def judge(prompt):
+        return Judgement(reason="r", supports="no", contradiction=False, contradicting_quote="")
+
+    reader = FakeReader({"https://a.test/tower": FACT + "\n" + "padding " * 40,
+                         "https://b.test/tower": "Another guide says the tower is 330 metres high.\n" * 4})
+    state = await run(settings, FakeLLM(settings, {Judgement: judge}), reader=reader)
+    first = [c for c in state["claims"].values() if not c["parent_claim"]]
+    again = [c for c in state["claims"].values() if c["parent_claim"]]
+    assert {c["url"] for c in first} == {"https://a.test/tower"}
+    assert again and all(c["url"] != state["claims"][c["parent_claim"]]["url"] for c in again)
+    assert all(s["status"] in ("done", "failed") for s in state["searches"].values())

@@ -48,6 +48,10 @@ def source_id(url: str) -> str:
     return "src-" + hashlib.sha256(url.encode()).hexdigest()[:8]
 
 
+def evidence_key(url: str, quote: str) -> str:
+    return f"{url} {quotes.normalise(quote)}"
+
+
 @dataclass
 class Run:
     """Everything one run needs that does not belong in a checkpoint."""
@@ -167,7 +171,9 @@ class Run:
         try:
             results = await self.find(task["query"])
             self.log.emit("search_results", search_id=search_id, results=results)
-            pages = await self.read_some(results, self.settings.limits.pages_per_search)
+            # a recheck has to look somewhere new, not reread the page under question
+            fresh = [r for r in results if r["url"] != task.get("avoid_url")]
+            pages = await self.read_some(fresh, self.settings.limits.pages_per_search)
             if not pages:
                 raise SearchError("no readable pages")
             sources = {source_id(p.url): p for p in pages}
@@ -184,13 +190,18 @@ class Run:
             self.log.emit("agent_failed", agent="searcher", search_id=search_id, error=str(e))
             return {}
         claims = {}
-        for j, c in enumerate([c for c in findings.claims if c.source_id in sources][:n]):
+        known = set(task.get("known", []))
+        new = [c for c in findings.claims
+               if c.source_id in sources and evidence_key(sources[c.source_id].url, c.quote) not in known]
+        for j, c in enumerate(new[:n]):
             page = sources[c.source_id]
             claim = {"claim_id": f"{search_id}-c{j}", "search_id": search_id, "text": c.text,
                      "quote": c.quote, "source_id": c.source_id, "url": page.url,
                      "parent_claim": task["parent_claim"]}
             claims[claim["claim_id"]] = {**claim, "verdict": None, "reason": "", "counter": None}
             self.log.emit("claim_proposed", **claim)
+        if not claims:
+            self.log.emit("search_finished", search_id=search_id)
         return {"claims": claims,
                 "pages": {sid: {"url": p.url, "title": p.title, "text": p.text} for sid, p in sources.items()}}
 
@@ -256,7 +267,9 @@ class Run:
                   "sub_question": f"Settle this claim, which is {c['verdict']}: {c['text']}",
                   "query": c["text"],
                   "evidence_needed": f"A reliable source that confirms or corrects it. Checker: {c['reason']}",
-                  "parent_claim": c["claim_id"]}
+                  "parent_claim": c["claim_id"],
+                  "avoid_url": c["url"],
+                  "known": [evidence_key(k["url"], k["quote"]) for k in state["claims"].values()]}
                  for i, c in enumerate(picked)]
         self.log.emit("recheck_started", round=round_, claim_ids=[c["claim_id"] for c in picked])
         return {"tasks": tasks, "round": round_}

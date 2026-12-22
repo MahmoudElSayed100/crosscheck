@@ -46,6 +46,10 @@ def apply(state: dict, event: Event) -> dict:
             search = state["searches"].get(d["search_id"])
             if search:
                 search.update(results=d["results"], status="reading")
+        case "search_finished":
+            search = state["searches"].get(d["search_id"])
+            if search:
+                search["status"] = "done"
         case "page_read":
             state["sources"][d["source_id"]] = {k: d[k] for k in ("source_id", "url", "title")}
         case "page_failed":
