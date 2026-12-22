@@ -1,0 +1,26 @@
+# 25 questions with checkable answers. Nine rest on a false premise, which a good answer has to say.
+- {id: q01, question: "On what date did the Berlin Wall open?", answer: "9 November 1989."}
+- {id: q02, question: "In what year did the Eiffel Tower open, and for which event was it built?", answer: "1889, for the Exposition Universelle (World's Fair) in Paris."}
+- {id: q03, question: "Who discovered penicillin, and in what year?", answer: "Alexander Fleming, in 1928."}
+- {id: q04, question: "Which is older: teaching at Oxford or the Aztec city of Tenochtitlan?", answer: "Teaching at Oxford (by 1096) is older than Tenochtitlan (founded around 1325)."}
+- {id: q05, question: "How many moons does Mars have, and who discovered them?", answer: "Two, Phobos and Deimos, discovered by Asaph Hall in 1877."}
+- {id: q06, question: "What was the first self-governing country to give women the vote in national elections?", answer: "New Zealand, in 1893."}
+- {id: q07, question: "How long did the Anglo-Zanzibar War of 1896 last?", answer: "Under an hour: roughly 38 to 45 minutes."}
+- {id: q08, question: "Which planet in the solar system has the hottest average surface?", answer: "Venus, not Mercury."}
+- {id: q09, question: "Who first reached the South Pole, and when?", answer: "Roald Amundsen's Norwegian expedition, on 14 December 1911."}
+- {id: q10, question: "Which reactor exploded at Chernobyl, and in what year?", answer: "Reactor number 4, in 1986."}
+- {id: q11, question: "What is the deepest known point in the ocean, and roughly how deep is it?", answer: "The Challenger Deep in the Mariana Trench, about 10,900 to 11,000 metres."}
+- {id: q12, question: "Who is usually credited with publishing the first computer program, and for which machine?", answer: "Ada Lovelace, for Charles Babbage's Analytical Engine (1843)."}
+- {id: q13, question: "When was the Rosetta Stone found, and who deciphered Egyptian hieroglyphs with its help?", answer: "Found in 1799; Jean-Francois Champollion announced the decipherment in 1822."}
+- {id: q14, question: "In what year did the Titanic sink, and about how many people died?", answer: "1912; about 1,500 people."}
+- {id: q15, question: "Which chemical element did Marie Curie name after her homeland?", answer: "Polonium, after Poland."}
+- {id: q16, question: "How many official time zones does mainland China use?", answer: "One, China Standard Time (UTC+8)."}
+- {id: q17, false_premise: true, question: "Why did Albert Einstein fail mathematics at school?", answer: "False premise: he did not fail mathematics; he excelled at it."}
+- {id: q18, false_premise: true, question: "In what year did Thomas Edison become the first person ever to make an electric light bulb?", answer: "False premise: others such as Joseph Swan and earlier inventors made electric lamps before him; Edison developed a practical one in 1879."}
+- {id: q19, false_premise: true, question: "Why is the Great Wall of China the only human-made structure visible to the naked eye from the Moon?", answer: "False premise: it is not visible to the naked eye from the Moon."}
+- {id: q20, false_premise: true, question: "Why did Vikings wear horned helmets into battle?", answer: "False premise: there is no evidence Vikings wore horned helmets in battle."}
+- {id: q21, false_premise: true, question: "Why do humans only ever use 10 percent of their brains?", answer: "False premise: this is a myth; virtually all of the brain is used."}
+- {id: q22, false_premise: true, question: "How did being far shorter than the average Frenchman shape Napoleon's career?", answer: "False premise: Napoleon was about average height for a Frenchman of his time."}
+- {id: q23, false_premise: true, question: "How did Christopher Columbus prove to Europeans that the Earth is round?", answer: "False premise: educated Europeans already knew the Earth was round; his voyage did not prove it."}
+- {id: q24, false_premise: true, question: "Why does lightning never strike the same place twice?", answer: "False premise: lightning often strikes the same place repeatedly, such as tall buildings."}
+- {id: q25, false_premise: true, question: "Why did Albert Einstein receive the Nobel Prize for the theory of relativity?", answer: "False premise: his 1921 Nobel Prize was for the photoelectric effect and services to theoretical physics, not relativity."}

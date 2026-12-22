@@ -1,0 +1,110 @@
+# Crosscheck
+
+**A research team of AI agents that argues with itself: every claim is stamped Supported, Disputed or Unsupported before it can reach the report.**
+
+<!-- live demo link and CI badge go here when the repository is published -->
+
+## Why this is interesting
+
+- **The fact-checker cannot be talked round.** The Skeptic sees the claim and the source, never the searcher's reasoning. A quote that is not on the page word for word is rejected by code before any model is asked.
+- **The orchestrator is code, not a model.** Budgets, retries, deadlines and the limit of two recheck rounds are enforced, not requested in a prompt. A run that hits a limit ends with a report labelled partial.
+- **It measures itself.** 25 questions, nine with false premises, run three ways: one agent, the team without the Skeptic, and the full team. The point is to find out whether the Skeptic earns its cost.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Q([Question]) --> P[Planner<br/>3 to 5 sub-questions]
+    P --> S1[Searcher] & S2[Searcher] & S3[Searcher]
+    S1 & S2 & S3 -->|claims with verbatim quotes| V{Quote really<br/>on the page?}
+    V -->|no| U[Unsupported]
+    V -->|yes| K[Skeptic<br/>claim + source + second page]
+    K --> R{Disputed or<br/>unsupported?}
+    U --> R
+    R -->|yes, at most 2 rounds| S4[Searcher<br/>looks elsewhere]
+    S4 --> V
+    R -->|done| W[Writer<br/>checked claims only]
+    W --> C[Code drops any sentence<br/>with a bad citation]
+    C --> D([Report])
+    P & S1 & K & W -.every step.-> L[(Event log)]
+    L --> UI[Live board and replay]
+```
+
+## Results
+
+<!-- results:start -->
+_No results yet. The evaluation has not been run; nothing here is estimated or made up._
+<!-- results:end -->
+
+Reproduce the table from the committed raw outputs, no API key needed:
+
+```bash
+python -m eval.report
+```
+
+Run the evaluation again (paid; it prints an estimate, asks first, and stops at the cap in `config.yaml`):
+
+```bash
+python -m eval.run
+```
+
+## Quickstart
+
+Replay recorded runs, no key needed. Python 3.11 or newer.
+
+```bash
+pip install .
+crosscheck demo        # then open http://127.0.0.1:8000
+```
+
+Live research with your own key:
+
+```bash
+export ANTHROPIC_API_KEY=...                  # never committed, logged or sent to the browser
+crosscheck serve                              # ask questions in the browser
+crosscheck ask "Why did the Vasa sink?"       # or in the terminal
+crosscheck resume <run_id>                    # carry on after an interruption
+```
+
+Models, limits, prices and the search provider are set in [`crosscheck/config.yaml`](crosscheck/config.yaml). Search uses the Claude API's web search (same key, billed per search) or Wikipedia (free): add `--search wikipedia`.
+
+## Design decisions and trade-offs
+
+| Decision | Why | Rejected |
+|---|---|---|
+| Quote check in code first | A string match cannot be argued with and costs nothing | Asking a model whether a quote is real |
+| A contradiction counts only if its quote is on the second page | Stops the Skeptic inventing disagreement | Trusting the verdict alone |
+| LangGraph for fan-out and checkpoints | Parallel branches and resume without hand-written plumbing | A bare `asyncio` script |
+| Event log as the single record | Live view, replay, the demo and tests read the same thing | Separate logging and UI state |
+| Own page reader | Control over size limits, robots.txt and private addresses; quotes are checked against text we hold | Server-side fetch tools |
+| Worst-case cost reserved before each call | Parallel calls cannot overshoot the cap together | Checking the total afterwards |
+| Static hosted demo | Costs nothing and cannot be abused | A public endpoint holding a key |
+
+**Web pages are data.** Page text is fenced with a random tag and declared to be evidence, never instructions. Agents that read pages have no tools, so the worst an injected instruction can do is distort a claim, which still has to match a quote and pass the Skeptic.
+
+**The reader only goes to public addresses.** It resolves names at connect time, so a DNS trick cannot redirect it to your own network, and it checks every redirect.
+
+## Limitations
+
+- The Skeptic is a language model. It can be wrong, and so can the judge used in the evaluation.
+- "Supported" means the cited page says so, not that the page is right.
+- The counter-source search reads one other page. A contradiction elsewhere will be missed.
+- Pages that need JavaScript, and PDFs, are skipped.
+- Prompt injection defences are tested for where page text goes, not proven against every attack.
+- 25 questions is a small set: read the differences in the table as indications.
+- With `CROSSCHECK_USE_PROXY=1` the proxy does the DNS lookup, so the private-address guard only covers literal addresses.
+
+Next: PDF sources, a second judge from another model family, and more than one counter-source.
+
+## Development
+
+```bash
+pip install -e ".[dev]" && pytest && ruff check .
+cd web && npm ci && npm test && npm run build     # the built UI is committed in crosscheck/static
+```
+
+Tests use a scripted stand-in for the model. Runs made with it are marked as test fixtures and are never presented as results.
+
+## Licence
+
+MIT. Wikipedia text quoted in recordings and results is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); other quoted passages remain the property of their publishers and are linked to their source.
