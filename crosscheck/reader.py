@@ -30,8 +30,14 @@ def extract(html: str) -> tuple[str, str]:
     soup = BeautifulSoup(html, "html.parser")
     title = soup.title.get_text(" ", strip=True) if soup.title else ""
     for tag in soup(["script", "style", "noscript", "template", "nav", "footer", "header", "aside", "form",
-                     "svg", "iframe", "sup"]):
+                     "svg", "iframe"]):
         tag.decompose()
+    for sup in soup.find_all("sup"):
+        if re.fullmatch(r"\s*(\[.*\]|)\s*", sup.get_text()):  # footnote markers
+            sup.decompose()
+        elif sup.get_text().strip().lstrip("-−").isdigit():  # exponents: keep 10^6 from reading as 10
+            sup.insert_before("^")
+            sup.unwrap()
     root = soup.find("main") or soup.find("article") or soup.body or soup
     blocks = root.find_all(["p", "li", "h1", "h2", "h3", "td", "th", "blockquote", "pre"])
     lines = [b.get_text("", strip=False) for b in blocks] or [root.get_text(" ")]

@@ -46,6 +46,7 @@ def summarise(records: list[dict]) -> dict[str, dict]:
             "n": len(rows),
             "correct": sum(r["judge"]["grade"] == "correct" for r in rows),
             "partly": sum(r["judge"]["grade"] == "partly" for r in rows),
+            "stopped": sum(r.get("status", "complete") != "complete" for r in rows),
             "false_n": len(false),
             "false_correct": sum(r["judge"]["grade"] == "correct" for r in false),
             "citations": len(cites),
@@ -64,14 +65,15 @@ def table(summary: dict) -> str:
     if not summary:
         return PENDING
     lines = [
-        "| Variant | Correct | Partly | False premises caught | Citations that support | Mean cost | Median time |",
-        "|---|---|---|---|---|---|---|",
+        "| Variant | Correct | Partly | False premises caught | Citations that support | Mean cost | Median time "
+        "| Runs cut short |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for v, s in summary.items():
         lines.append(
             f"| {NAMES[v]} | {percent(s['correct'], s['n'])} | {s['partly']} | "
             f"{percent(s['false_correct'], s['false_n'])} | {percent(s['supported'], s['citations'])} | "
-            f"${s['cost']:.3f} | {s['seconds']:.0f} s |")
+            f"${s['cost']:.3f} | {s['seconds']:.0f} s | {s['stopped']} |")
     return "\n".join(lines) + "\n\n![Correctness, citation support and cost by variant](docs/results.svg)"
 
 

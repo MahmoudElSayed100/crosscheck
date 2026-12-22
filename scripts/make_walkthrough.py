@@ -14,6 +14,7 @@ from crosscheck.budget import Usage
 from crosscheck.config import load_settings
 from crosscheck.events import EventLog, write_jsonl
 from crosscheck.fake import FakeLLM, FakeReader
+from crosscheck.quotes import keywords
 from crosscheck.runtime import RECORDINGS
 from crosscheck.schemas import Findings, FoundClaim, Judgement, Plan, Report, Sentence, SubQuestion
 from crosscheck.team import run_research
@@ -27,31 +28,39 @@ HEIGHT = ("Its height was most recently measured in 2020 through a joint survey 
           "authorities as 8,848.86 m")
 OLD = "In 2010, both sides agreed that the height of Everest is 8,848 m"
 ABOVE = "Mount Everest is the highest mountain on Earth above sea level."
-NEW = "the height agreed by China and Nepal on 8 December 2020 8,848.86 m (29,031.7 ft) is used"
-BASE = ("some authorities have called it the tallest (as opposed to highest) mountain in the world, as measured "
-        "from base to peak.")
+NEW = ("Given the large differences between multiple \"definitive\" measurements of Mount Everest, the height agreed "
+       "by China and Nepal on 8 December 2020 8,848.86 m (29,031.7 ft) is used")
+BASE = ("Given how much Mauna Kea protrudes from the Hawaiian Trough, some authorities have called it the "
+        "tallest (as opposed to highest) mountain in the world, as measured from base to peak.")
 PAGES = {EVEREST: "\n".join([HEIGHT, OLD, ABOVE]), LIST: NEW, MAUNA: BASE}
 TITLES = {EVEREST: "Mount Everest", LIST: "List of highest mountains on Earth", MAUNA: "Mauna Kea"}
 
 C_HEIGHT = "A 2020 joint survey by Nepal and China measured Everest at 8,848.86 m."
 C_OLD = "China and Nepal agree that Everest is 8,848 m tall."
+C_ABOVE = "Everest is the highest mountain on Earth above sea level."
 C_TALL = "Everest is the tallest mountain in the world however you measure it."
-C_NEW = "The figure China and Nepal agreed in December 2020 is 8,848.86 m, which replaces 8,848 m."
+C_NEW = "China and Nepal agreed on 8 December 2020 that Everest is 8,848.86 m tall."
 C_BASE = "Measured from base to peak, some authorities call Mauna Kea the tallest mountain in the world."
 
-# sub-question -> (search query, results, claim, quote)
+# sub-question -> (search query, results, [(claim, quote)])
 LANES = {
-    "What is Everest's current official height?": ("Everest height latest survey", [EVEREST], C_HEIGHT, HEIGHT),
-    "What figure have Nepal and China agreed on?": ("Everest height China Nepal agreement", [EVEREST], C_OLD, OLD),
-    "Is the highest mountain also the tallest one?": ("tallest mountain base to peak", [EVEREST], C_TALL, ABOVE),
+    "What is Everest's current official height?": (
+        "Everest height latest survey", [EVEREST], [(C_HEIGHT, HEIGHT)]),
+    "What figure have Nepal and China agreed on?": (
+        "Everest height China Nepal agreement", [EVEREST], [(C_OLD, OLD)]),
+    "Is the highest mountain also the tallest one?": (
+        "tallest mountain base to peak", [EVEREST], [(C_ABOVE, ABOVE), (C_TALL, ABOVE)]),
 }
-# rechecks and counter-source searches are looked up by the claim text
-FOLLOW_UPS = {C_HEIGHT: [LIST], C_OLD: [LIST, EVEREST], C_TALL: [MAUNA, EVEREST], C_BASE: [EVEREST]}
+# rechecks and second-source searches use keywords taken from the claim
+FOLLOW_UPS = {keywords(claim): urls for claim, urls in {
+    C_HEIGHT: [LIST], C_OLD: [LIST, EVEREST], C_ABOVE: [MAUNA], C_TALL: [MAUNA, EVEREST], C_BASE: [EVEREST],
+}.items()}
 
 VERDICTS = {
     C_HEIGHT: ("yes", "", "The passage gives the survey, its date and the figure."),
     C_OLD: ("yes", NEW, "The passage records a 2010 agreement, but a later source gives a newer agreed figure."),
     C_TALL: ("partly", "", "The source says highest above sea level, which is not tallest by any measure."),
+    C_ABOVE: ("yes", "", "The source says exactly this."),
     C_NEW: ("yes", "", "The source states the December 2020 agreement and the figure."),
     C_BASE: ("yes", "", "The passage says this, and attributes it to some authorities."),
 }
@@ -79,18 +88,16 @@ def plan(prompt):
 
 def findings(prompt):
     sid = prompt.split("source_id: ")[1].split()[0]
-    sub = prompt.splitlines()[0].removeprefix("Sub-question: ")
-    if sub in LANES:
-        text, quote = LANES[sub][2], LANES[sub][3]
-    elif C_OLD in sub:
-        text, quote = C_NEW, NEW
+    sub = next((q for q in LANES if q in prompt), None)
+    if sub:
+        found = LANES[sub][2]
     else:
-        text, quote = C_BASE, BASE
-    return Findings(claims=[FoundClaim(text=text, source_id=sid, quote=quote)])
+        found = [(C_NEW, NEW)] if C_OLD in prompt else [(C_BASE, BASE)]
+    return Findings(claims=[FoundClaim(text=t, source_id=sid, quote=q) for t, q in found])
 
 
 def judge(prompt):
-    claim = prompt.splitlines()[0].removeprefix("Claim: ")
+    claim = next(c for c in VERDICTS if f"\n{c}\n</data-" in prompt)
     supports, against, reason = VERDICTS[claim]
     return Judgement(reason=reason, supports=supports, contradiction=bool(against), contradicting_quote=against)
 
@@ -103,11 +110,11 @@ def report(prompt):
             Sentence(text="Everest stands 8,848.86 m above sea level on the figure agreed in December 2020.",
                      claim_ids=[ids[C_HEIGHT], ids[C_NEW]]),
             Sentence(text="It is the highest mountain, but not necessarily the tallest: measured from base to peak, "
-                          "some authorities give that title to Mauna Kea.", claim_ids=[ids[C_BASE]]),
+                          "some authorities give that title to Mauna Kea.", claim_ids=[ids[C_ABOVE], ids[C_BASE]]),
         ],
         details=[],
-        disagreements=[Sentence(text="An 8,848 m figure agreed in 2010 is still quoted, although a later "
-                                     "survey gives 8,848.86 m.", claim_ids=[ids[C_OLD]])],
+        disagreements=[Sentence(text="The sources give two agreed figures: 8,848 m from 2010 and 8,848.86 m "
+                                     "from December 2020.", claim_ids=[ids[C_OLD], ids[C_NEW]])],
     )
 
 

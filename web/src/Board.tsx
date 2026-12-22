@@ -32,6 +32,9 @@ function ClaimCard({ claim, state, number }: { claim: Claim; state: State; numbe
           Open source
         </a>
         {claim.reason && <p className="reason">Skeptic: {claim.reason}</p>}
+        {claim.verdict === "supported" && !claim.second_source && (
+          <p className="reason">No second source was found, so no contradiction check was made.</p>
+        )}
         {claim.counter && (
           <>
             <blockquote className="counter">{claim.counter.quote}</blockquote>
@@ -96,7 +99,7 @@ export function Pipeline({ state }: { state: State }) {
     {
       name: "Writer",
       note: state.report ? "report ready" : "",
-      active: running && !busy && claims.length > 0 && checked === claims.length && !state.report,
+      active: running && state.writing && !state.report,
     },
   ];
   return (

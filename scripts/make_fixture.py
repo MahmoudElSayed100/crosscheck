@@ -24,7 +24,7 @@ def findings(prompt):
 
 
 def judge(prompt):
-    against = OLD in prompt and f"Claim: {FACT}" in prompt
+    against = OLD in prompt and f"\n{FACT}\n</data-" in prompt
     return Judgement(reason="Read from the passage.", supports="yes", contradiction=against,
                      contradicting_quote=OLD if against else "")
 

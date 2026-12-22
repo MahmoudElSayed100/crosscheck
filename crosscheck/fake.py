@@ -35,7 +35,7 @@ class FakeLLM:
         worst = cost_of(self.settings, model, 2000, max_tokens)
         budget.reserve(worst, 2000 + max_tokens)
         usage = Usage(1000, 200, 0, cost_of(self.settings, model, 1000, 200))
-        budget.settle(worst, 2000 + max_tokens, usage)
+        budget.settle(worst, 2000 + max_tokens, usage, role)
         handler = self.script.get(schema) or getattr(self, "_" + schema.__name__)
         return handler(prompt), usage
 

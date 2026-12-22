@@ -9,6 +9,10 @@ from urllib.parse import urlsplit
 
 import httpcore
 
+# IPv6 ranges that can carry a private IPv4 address inside them
+EMBEDDING = [ipaddress.ip_network(n) for n in ("64:ff9b::/96", "64:ff9b:1::/48", "::/96", "fec0::/10",
+                                                 "2002::/16", "2001::/32")]
+
 
 class Blocked(Exception):
     pass
@@ -18,6 +22,8 @@ def is_public(ip: str) -> bool:
     addr = ipaddress.ip_address(ip.split("%")[0])
     if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped:
         addr = addr.ipv4_mapped
+    if addr.version == 6 and any(addr in net for net in EMBEDDING):
+        return False
     return addr.is_global and not addr.is_multicast
 
 

@@ -57,3 +57,8 @@ SINGLE = (
 )
 
 SOLO_QUERIES = "Give up to 3 web search queries that would let you answer the question."
+
+# for the setup without a fact-checker, which must not be told its claims were checked
+WRITER_UNCHECKED = WRITER.replace("from checked claims only", "from the claims given only").replace(
+    "disagreements: one sentence per disputed claim, saying what the sources disagree about; do not state a "
+    "disputed claim as fact anywhere else.", "disagreements: any points where the claims conflict.")

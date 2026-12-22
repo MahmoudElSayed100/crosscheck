@@ -21,6 +21,7 @@ export interface Claim {
   verdict: Verdict;
   reason: string;
   counter: { url: string; title: string; quote: string } | null;
+  second_source: string | null;
 }
 
 export interface Search {
@@ -59,6 +60,7 @@ export interface State {
   failures: { kind: string; what: string; why: string }[];
   usage: { input_tokens: number; output_tokens: number; searches: number; cost_usd: number };
   report: Report | null;
+  writing: boolean;
   round: number;
   elapsed: number;
 }
@@ -77,6 +79,7 @@ export const emptyState = (): State => ({
   failures: [],
   usage: { input_tokens: 0, output_tokens: 0, searches: 0, cost_usd: 0 },
   report: null,
+  writing: false,
   round: 0,
   elapsed: 0,
 });
@@ -118,14 +121,17 @@ export function apply(state: State, event: Event): State {
       state.failures.push({ kind: "page", what: d.url, why: d.error });
       break;
     case "claim_proposed": {
-      state.claims[d.claim_id] = { ...d, verdict: null, reason: "", counter: null };
+      state.claims[d.claim_id] = { ...d, verdict: null, reason: "", counter: null, second_source: null };
       const search = state.searches[d.search_id];
       if (search) search.status = "done";
       break;
     }
     case "claim_checked": {
       const claim = state.claims[d.claim_id];
-      if (claim) Object.assign(claim, { verdict: d.verdict, reason: d.reason, counter: d.counter ?? null });
+      if (claim) {
+        const { verdict, reason, counter = null, second_source = null } = d;
+        Object.assign(claim, { verdict, reason, counter, second_source });
+      }
       break;
     }
     case "recheck_started":
@@ -147,6 +153,9 @@ export function apply(state: State, event: Event): State {
     }
     case "budget_exhausted":
       state.partial_reason = d.reason;
+      break;
+    case "writing_started":
+      state.writing = true;
       break;
     case "report_ready":
       state.report = d.report;

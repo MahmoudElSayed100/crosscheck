@@ -10,7 +10,7 @@
 
 ## Why this is interesting
 
-- **The fact-checker cannot be talked round.** The Skeptic sees the claim and the source, never the searcher's reasoning. A quote that is not on the page word for word is rejected by code before any model is asked.
+- **The fact-checker never sees the searcher's reasoning.** It gets the claim and the source. A quote that is not on the page word for word is rejected by code before any model is asked.
 - **The orchestrator is code, not a model.** Budgets, retries, deadlines and the limit of two recheck rounds are enforced, not requested in a prompt. A run that hits a limit ends with a report labelled partial.
 - **It is built to measure itself.** 25 questions, nine with false premises, run three ways: one agent, the team without the Skeptic, and the full team, to find out whether the Skeptic earns its cost. The evaluation has not been run yet.
 
@@ -18,7 +18,7 @@
 
 ```mermaid
 flowchart LR
-    Q([Question]) --> P[Planner<br/>3 to 5 sub-questions]
+    Q([Question]) --> P[Planner<br/>3 to 6 sub-questions]
     P --> S1[Searcher] & S2[Searcher] & S3[Searcher]
     S1 & S2 & S3 -->|claims with verbatim quotes| V{Quote really<br/>on the page?}
     V -->|no| U[Unsupported]
@@ -46,11 +46,16 @@ Reproduce the table from the committed raw outputs, no API key needed:
 python -m eval.report
 ```
 
-Run the evaluation again (paid; it prints an estimate, asks first, and stops at the cap in `config.yaml`):
+Run the evaluation (paid; it prints an estimate, asks first, and stops at the cap in `config.yaml`):
 
 ```bash
+pip install -e ".[dev]"
+python -m eval.pilot     # first: can the model answer five questions from memory? A few cents.
+python -m eval.run --limit 2   # then a trial, to check real cost and token use
 python -m eval.run
 ```
+
+How the three setups are kept comparable: each gets the same search, reader, budget and the free quote check, an empty page cache, and a shuffled running order. One difference is deliberate: in the team a small model (Haiku) reads the pages, while the single agent uses Sonnet for everything.
 
 ## Quickstart
 
@@ -70,7 +75,7 @@ crosscheck ask "Why did the Vasa sink?"       # or in the terminal
 crosscheck resume <run_id>                    # carry on after an interruption
 ```
 
-Models, limits, prices and the search provider are set in [`crosscheck/config.yaml`](crosscheck/config.yaml). Search uses the Claude API's web search (same key, billed per search) or Wikipedia (free): add `--search wikipedia`.
+Models, limits, prices and the search provider are set in [`crosscheck/config.yaml`](crosscheck/config.yaml). Search uses the Claude API's web search (same key, billed per search) or Wikipedia (free): add `--search wikipedia`. To save recordings of your own, install with `pip install -e .` and run `crosscheck record`.
 
 ## Design decisions and trade-offs
 
@@ -93,7 +98,9 @@ Models, limits, prices and the search provider are set in [`crosscheck/config.ya
 - It has not yet been run end to end on the real Claude API: the tests use a scripted stand-in for the model. Wikipedia search and page reading have been tried against the real site.
 - The Skeptic is a language model. It can be wrong, and so can the judge used in the evaluation.
 - "Supported" means the cited page says so, not that the page is right.
-- The counter-source search reads one other page. A contradiction elsewhere will be missed.
+- The counter-source search uses keywords and reads one other page. A contradiction elsewhere will be missed. When no second page is found the claim card says so.
+- The 25 questions are mostly well known. A model may answer them from memory, which would hide any difference between setups: run the pilot first.
+- Cost and token figures are estimates until a real run has been measured.
 - Pages that need JavaScript, and PDFs, are skipped.
 - Prompt injection defences are tested for where page text goes, not proven against every attack.
 - 25 questions is a small set: read the differences in the table as indications.

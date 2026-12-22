@@ -77,7 +77,7 @@
   "s1-0": {
    "search_id": "s1-0",
    "sub_question": "Settle this claim, which is disputed: The tower is 330 metres tall according to its operator.",
-   "query": "The tower is 330 metres tall according to its operator.",
+   "query": "tower 330 metres tall according operator",
    "parent_claim": "s0-0-c0",
    "status": "done",
    "results": [
@@ -94,7 +94,7 @@
   "s1-1": {
    "search_id": "s1-1",
    "sub_question": "Settle this claim, which is unsupported: The tower is 900 metres tall according to its operator.",
-   "query": "The tower is 900 metres tall according to its operator.",
+   "query": "tower 900 metres tall according operator",
    "parent_claim": "s0-1-c0",
    "status": "done",
    "results": [
@@ -111,7 +111,7 @@
   "s2-0": {
    "search_id": "s2-0",
    "sub_question": "Settle this claim, which is unsupported: The tower is 330 metres tall according to its operator.",
-   "query": "The tower is 330 metres tall according to its operator.",
+   "query": "tower 330 metres tall according operator",
    "parent_claim": "s1-0-c0",
    "status": "done",
    "results": [
@@ -128,7 +128,7 @@
   "s2-1": {
    "search_id": "s2-1",
    "sub_question": "Settle this claim, which is unsupported: The tower is 330 metres tall according to its operator.",
-   "query": "The tower is 330 metres tall according to its operator.",
+   "query": "tower 330 metres tall according operator",
    "parent_claim": "s1-1-c0",
    "status": "done",
    "results": [
@@ -170,7 +170,8 @@
     "url": "https://b.test/tower",
     "title": "https://b.test/tower",
     "quote": "The tower is 312 metres tall according to an older guide."
-   }
+   },
+   "second_source": "https://b.test/tower"
   },
   "s0-1-c0": {
    "claim_id": "s0-1-c0",
@@ -182,7 +183,8 @@
    "parent_claim": null,
    "verdict": "unsupported",
    "reason": "The quoted sentence is not on the source page.",
-   "counter": null
+   "counter": null,
+   "second_source": null
   },
   "s0-2-c0": {
    "claim_id": "s0-2-c0",
@@ -194,7 +196,8 @@
    "parent_claim": null,
    "verdict": "supported",
    "reason": "Read from the passage.",
-   "counter": null
+   "counter": null,
+   "second_source": null
   },
   "s1-0-c0": {
    "claim_id": "s1-0-c0",
@@ -206,7 +209,8 @@
    "parent_claim": "s0-0-c0",
    "verdict": "unsupported",
    "reason": "The quoted sentence is not on the source page.",
-   "counter": null
+   "counter": null,
+   "second_source": null
   },
   "s1-1-c0": {
    "claim_id": "s1-1-c0",
@@ -218,7 +222,8 @@
    "parent_claim": "s0-1-c0",
    "verdict": "unsupported",
    "reason": "The quoted sentence is not on the source page.",
-   "counter": null
+   "counter": null,
+   "second_source": null
   }
  },
  "failures": [],
@@ -256,6 +261,7 @@
   "by": "writer",
   "partial": null
  },
+ "writing": true,
  "round": 2,
- "elapsed": 0.027
+ "elapsed": 0.026
 }

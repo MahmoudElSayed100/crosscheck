@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { claimDomId, claimNumbers } from "./Board";
 import { hostOf, Sentence, State } from "./reducer";
 
 function Citation({ id, number, state }: { id: string; number: number; state: State }) {
   const claim = state.claims[id];
   const tip = `tip-${id}`;
+  const [hidden, setHidden] = useState(false); // Escape closes the tooltip
   const show = () => {
     const card = document.getElementById(claimDomId(id));
     if (!card) return;
@@ -13,7 +15,12 @@ function Citation({ id, number, state }: { id: string; number: number; state: St
     card.focus({ preventScroll: true });
   };
   return (
-    <span className="cite">
+    <span
+      className={hidden ? "cite hidden-tip" : "cite"}
+      onKeyDown={(e) => e.key === "Escape" && setHidden(true)}
+      onMouseLeave={() => setHidden(false)}
+      onBlur={() => setHidden(false)}
+    >
       <button className={claim.verdict ?? ""} onClick={show} aria-describedby={tip} aria-label={`Citation ${number}`}>
         {number}
       </button>

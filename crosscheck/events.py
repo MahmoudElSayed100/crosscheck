@@ -25,6 +25,7 @@ EVENT_TYPES = {
     "agent_failed",
     "usage",
     "budget_exhausted",
+    "writing_started",
     "report_ready",
     "run_finished",
 }

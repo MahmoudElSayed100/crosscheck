@@ -22,6 +22,7 @@ def empty_state() -> dict:
         "failures": [],
         "usage": {"input_tokens": 0, "output_tokens": 0, "searches": 0, "cost_usd": 0.0},
         "report": None,
+        "writing": False,
         "round": 0,
         "elapsed": 0.0,
     }
@@ -55,14 +56,16 @@ def apply(state: dict, event: Event) -> dict:
         case "page_failed":
             state["failures"].append({"kind": "page", "what": d["url"], "why": d["error"]})
         case "claim_proposed":
-            state["claims"][d["claim_id"]] = {**d, "verdict": None, "reason": "", "counter": None}
+            state["claims"][d["claim_id"]] = {**d, "verdict": None, "reason": "", "counter": None,
+                                              "second_source": None}
             search = state["searches"].get(d["search_id"])
             if search:
                 search["status"] = "done"
         case "claim_checked":
             claim = state["claims"].get(d["claim_id"])
             if claim:
-                claim.update(verdict=d["verdict"], reason=d["reason"], counter=d.get("counter"))
+                claim.update(verdict=d["verdict"], reason=d["reason"], counter=d.get("counter"),
+                             second_source=d.get("second_source"))
         case "recheck_started":
             state["round"] = d["round"]
         case "agent_failed":
@@ -77,6 +80,8 @@ def apply(state: dict, event: Event) -> dict:
             usage["cost_usd"] = round(usage["cost_usd"] + d.get("cost_usd", 0.0), 6)
         case "budget_exhausted":
             state["partial_reason"] = d["reason"]
+        case "writing_started":
+            state["writing"] = True
         case "report_ready":
             state["report"] = d["report"]
         case "run_finished":

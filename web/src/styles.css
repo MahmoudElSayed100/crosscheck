@@ -80,7 +80,7 @@ button:disabled { opacity: 0.6; cursor: default; }
 .partial { color: var(--warn); font-weight: 600; }
 .report p, .report li { position: relative; }
 .cite { display: inline-block; }
-.cite button { min-height: 0; padding: 0 5px; margin-left: 2px; font: 600 0.72rem/1.6 system-ui, sans-serif;
+.cite button { min-height: 24px; min-width: 24px; padding: 0 5px; margin-left: 2px; font: 600 0.72rem/1.6 system-ui, sans-serif;
   vertical-align: super; border-radius: 5px; }
 .cite button.supported { border-color: var(--ok); color: var(--ok); }
 .cite button.disputed { border-color: var(--warn); color: var(--warn); }
@@ -89,6 +89,7 @@ button:disabled { opacity: 0.6; cursor: default; }
   font: 0.82rem/1.45 system-ui, sans-serif; text-align: left; display: grid; gap: 6px; }
 .tip-source { opacity: 0.75; }
 .cite:hover .tip, .cite:focus-within .tip { visibility: visible; }
+.cite.hidden-tip .tip { visibility: hidden; }
 
 .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; align-items: start; }
 .lane { min-width: 0; }
@@ -132,7 +133,6 @@ blockquote.counter { border-color: var(--warn); }
   .meter div { min-width: 90px; }
   .pipeline strong { font-size: 0.85rem; }
   .report { padding: 16px; }
-  .tip { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

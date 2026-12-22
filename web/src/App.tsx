@@ -59,9 +59,9 @@ export default function App() {
         </div>
         {recordings && recordings.length > 0 && (
           <label className="picker">
-            Recorded runs
+            Replays
             <select value={selected} onChange={(e) => e.target.value && choose(e.target.value, true)}>
-              {!selected && <option value="">Choose a recording</option>}
+              {!selected && <option value="">Choose a replay</option>}
               {recordings.map((r) => (
                 <option key={r.run_id} value={r.run_id}>
                   {r.question}

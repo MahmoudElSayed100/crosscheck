@@ -66,6 +66,7 @@ class Run:
     def __post_init__(self):
         self.gate = asyncio.Semaphore(self.settings.limits.concurrency)
         self.exhausted = False
+        self.budget.on_spend = self.spend
 
     # ---- guarded calls ----------------------------------------------------
 
@@ -89,7 +90,6 @@ class Run:
     async def ask(self, role: str, system: str, prompt: str, schema, max_tokens: int = 4000):
         last = None
         for _ in range(self.settings.limits.retries + 1):
-            before = Usage(**vars(self.budget.spent))
             try:
                 result, _usage = await self._timed(
                     self.llm.complete(role, system, prompt, schema, self.budget, max_tokens)
@@ -102,17 +102,11 @@ class Run:
                 last = LLMError(f"{role}: timed out")
             except Exception as e:  # API errors and unusable replies are retried, then reported
                 last = e if isinstance(e, LLMError) else LLMError(f"{role}: {type(e).__name__}")
-            finally:
-                now = self.budget.spent
-                self.spend(role, Usage(now.input_tokens - before.input_tokens,
-                                       now.output_tokens - before.output_tokens,
-                                       now.searches - before.searches,
-                                       now.cost_usd - before.cost_usd))
         raise last
 
     async def find(self, query: str) -> list[dict]:
         try:
-            results, usage = await self._timed(self.search.search(query, self.budget))
+            results, _usage = await self._timed(self.search.search(query, self.budget))
         except BudgetExceeded as e:
             self.out_of_budget(str(e))
             raise
@@ -122,7 +116,6 @@ class Run:
             raise
         except Exception as e:
             raise SearchError(f"search failed: {type(e).__name__}") from e
-        self.spend("search", usage)
         return results
 
     async def read(self, url: str) -> Page | None:
@@ -160,7 +153,7 @@ class Run:
         subs = [s.model_dump() for s in plan.sub_questions[:n]]
         self.log.emit("plan_ready", sub_questions=subs)
         tasks = [{"search_id": f"s0-{i}", "sub_question": s["question"], "query": s["search_query"],
-                  "evidence_needed": s["evidence_needed"], "parent_claim": None}
+                  "evidence_needed": s["evidence_needed"], "parent_claim": None, "mode": state["mode"]}
                  for i, s in enumerate(subs)]
         return {"tasks": tasks, "round": 0}
 
@@ -182,8 +175,10 @@ class Run:
                     f"{p.title}\n{quotes.best_passage(task['sub_question'], p.text, 7000)}")
                 for sid, p in sources.items()
             )
-            prompt = (f"Sub-question: {task['sub_question']}\n"
-                      f"Evidence that would settle it: {task['evidence_needed']}\n\n{body}")
+            # a recheck's wording repeats a claim taken from a web page, so it is fenced like the pages
+            safe = prompts.fence if task["parent_claim"] else str
+            prompt = (f"Sub-question: {safe(task['sub_question'])}\n"
+                      f"Evidence that would settle it: {safe(task['evidence_needed'])}\n\n{body}")
             n = self.settings.limits.claims_per_search
             findings = await self.ask("searcher", prompts.SEARCHER.format(n=n), prompt, Findings)
         except (SearchError, LLMError, BudgetExceeded) as e:
@@ -200,52 +195,66 @@ class Run:
                      "parent_claim": task["parent_claim"]}
             claims[claim["claim_id"]] = {**claim, "verdict": None, "reason": "", "counter": None}
             self.log.emit("claim_proposed", **claim)
+            if task.get("mode", "team") != "team" and not quotes.quote_in(c.quote, page.text):
+                claims[claim["claim_id"]] = self.reject_quote(claims[claim["claim_id"]])
         if not claims:
             self.log.emit("search_finished", search_id=search_id)
         return {"claims": claims,
                 "pages": {sid: {"url": p.url, "title": p.title, "text": p.text} for sid, p in sources.items()}}
 
+    def reject_quote(self, claim: dict) -> dict:
+        """The free check every setup gets: a quote that is not on the page is thrown out."""
+        reason = "The quoted sentence is not on the source page."
+        self.log.emit("claim_checked", claim_id=claim["claim_id"], verdict="unsupported", reason=reason,
+                      counter=None, second_source=None)
+        return {**claim, "verdict": "unsupported", "reason": reason}
+
     async def counter_page(self, claim: dict) -> Page | None:
         """An independent page: another site if possible, otherwise another page."""
         try:
-            results = await self.find(claim["text"])
+            results = await self.find(quotes.keywords(claim["text"]))
         except (SearchError, BudgetExceeded):
             return None
         host = urlsplit(claim["url"]).hostname
         other = [r for r in results if r["url"] != claim["url"]]
         other.sort(key=lambda r: urlsplit(r["url"]).hostname == host)
-        pages = await self.read_some(other[:3], 1)
-        return pages[0] if pages and pages[0].url != claim["url"] else None
+        for result in other[:3]:
+            page = await self.read(result["url"])
+            if page and page.url != claim["url"] and quotes.related(
+                    claim["text"], quotes.best_passage(claim["text"], page.text)):
+                return page
+        return None
 
     async def skeptic(self, payload: dict) -> dict:
         claim, page = dict(payload["claim"]), payload["page"]
 
-        def verdict(v: str, reason: str, counter: dict | None = None) -> dict:
-            claim.update(verdict=v, reason=reason, counter=counter)
+        def verdict(v: str, reason: str, counter: dict | None = None, second: str | None = None) -> dict:
+            claim.update(verdict=v, reason=reason, counter=counter, second_source=second)
             self.log.emit("claim_checked", claim_id=claim["claim_id"], verdict=v, reason=reason,
-                          counter=counter)
+                          counter=counter, second_source=second)
             return {"claims": {claim["claim_id"]: claim}}
 
         if not quotes.quote_in(claim["quote"], page["text"]):
             return verdict("unsupported", "The quoted sentence is not on the source page.")
         counter = await self.counter_page(claim)
-        prompt = (f"Claim: {claim['text']}\n\nSource passage ({claim['url']}):\n"
-                  + prompts.fence(quotes.around(claim["quote"], page["text"])))
-        passage = ""
+        # the claim and the address came from a web page too, so they are fenced like the passages
+        prompt = (f"Claim:\n{prompts.fence(claim['text'])}\n\nSource passage, from:\n"
+                  + prompts.fence(claim["url"] + "\n" + quotes.around(claim["quote"], page["text"])))
+        second = counter.url if counter else None
         if counter:
             passage = quotes.best_passage(claim["text"], counter.text)
-            prompt += f"\n\nSecond page ({counter.url}):\n" + prompts.fence(passage)
+            prompt += "\n\nSecond page, from:\n" + prompts.fence(counter.url + "\n" + passage)
         try:
             j = await self.ask("skeptic", prompts.SKEPTIC, prompt, Judgement, 3000)
         except (LLMError, BudgetExceeded) as e:
             return verdict("unchecked", f"Could not be checked: {e}")
         if j.supports != "yes":
-            return verdict("unsupported", j.reason)
+            return verdict("unsupported", j.reason, second=second)
         # a contradiction only counts if the sentence offered for it is really on that page
         if j.contradiction and counter and quotes.quote_in(j.contradicting_quote, counter.text):
             return verdict("disputed", j.reason,
-                           {"url": counter.url, "title": counter.title, "quote": j.contradicting_quote})
-        return verdict("supported", j.reason)
+                           {"url": counter.url, "title": counter.title, "quote": j.contradicting_quote}, second)
+        return verdict("supported", j.reason, second=second)
 
     async def collect(self, state: GraphState) -> dict:
         return {}
@@ -265,7 +274,8 @@ class Run:
         round_ = done + 1
         tasks = [{"search_id": f"s{round_}-{i}",
                   "sub_question": f"Settle this claim, which is {c['verdict']}: {c['text']}",
-                  "query": c["text"],
+                  "query": quotes.keywords(c["text"]),
+                  "mode": state["mode"],
                   "evidence_needed": f"A reliable source that confirms or corrects it. Checker: {c['reason']}",
                   "parent_claim": c["claim_id"],
                   "avoid_url": c["url"],
@@ -277,29 +287,34 @@ class Run:
     async def writer(self, state: GraphState) -> dict:
         claims = state.get("claims", {})
         checked = state["mode"] == "team"
-        usable = {k: c for k, c in claims.items() if not checked or c["verdict"] == "supported"}
+        usable = {k: c for k, c in claims.items()
+                  if (c["verdict"] == "supported" if checked else c["verdict"] != "unsupported")}
         disputed = {k: c for k, c in claims.items() if checked and c["verdict"] == "disputed"}
         self.budget.hold_usd = 0.0
         report = None
+        problem = None
+        self.log.emit("writing_started")
         if usable or disputed:
-            listing = [{"id": k, "claim": c["text"], "status": c["verdict"] or "unchecked",
+            listing = [{"id": k, "claim": c["text"], **({"status": c["verdict"]} if checked else {}),
                         "rechecks": c["parent_claim"], "source": c["url"],
                         **({"contradicted_by": c["counter"]["quote"]} if c["counter"] else {})}
                        for k, c in {**usable, **disputed}.items()]
             prompt = f"Question: {state['question']}\n\nClaims:\n" + prompts.fence(json.dumps(listing, indent=1))
             try:
-                draft = await self.ask("writer", prompts.WRITER, prompt, Report, WRITER_TOKENS)
+                system = prompts.WRITER if checked else prompts.WRITER_UNCHECKED
+                draft = await self.ask("writer", system, prompt, Report, WRITER_TOKENS)
                 report = {**clean_report(draft, set(usable), set(disputed)), "by": "writer"}
                 add_unmentioned_disputes(report, disputed)
             except (LLMError, BudgetExceeded) as e:
                 self.log.emit("agent_failed", agent="writer", error=str(e))
+                problem = "the writer could not run"
         if report is None:
             report = fallback_report(usable, disputed)
-        self.finish(report, failed=not claims)
+        self.finish(report, failed=not claims, problem=problem)
         return {}
 
-    def finish(self, report: dict, failed: bool) -> None:
-        partial = replay(self.log.events)["partial_reason"]
+    def finish(self, report: dict, failed: bool, problem: str | None = None) -> None:
+        partial = replay(self.log.events)["partial_reason"] or problem
         report["partial"] = partial
         self.log.emit("report_ready", report=report)
         status = "partial" if partial else "failed" if failed else "complete"
@@ -329,8 +344,11 @@ class Run:
                 if c.source_id in pages:
                     claim = {"claim_id": c.claim_id, "search_id": "s0-0", "text": c.text, "quote": c.quote,
                              "source_id": c.source_id, "url": pages[c.source_id].url, "parent_claim": None}
-                    claims[c.claim_id] = claim
                     self.log.emit("claim_proposed", **claim)
+                    if quotes.quote_in(c.quote, pages[c.source_id].text):
+                        claims[c.claim_id] = claim
+                    else:
+                        self.reject_quote(claim)
             report = {**clean_report(out.report, set(claims), set(claims)), "by": "writer"}
         except (SearchError, LLMError, BudgetExceeded) as e:
             self.log.emit("agent_failed", agent="single", error=str(e))
@@ -437,7 +455,8 @@ async def run_research(
     spent = Usage(used["input_tokens"], used["output_tokens"], used["searches"], used["cost_usd"])
     budget = Budget(settings.budget, spent, before["elapsed"])
     writer_model = settings.models["writer"]
-    budget.hold_usd = min(cost_of(settings, writer_model, 8000, WRITER_TOKENS), settings.budget.max_usd / 3)
+    held = "default" if "sonnet" in writer_model else writer_model
+    budget.hold_usd = min(cost_of(settings, held, 8000, WRITER_TOKENS), settings.budget.max_usd / 3)
     run = Run(settings, llm, search, reader, log, budget)
 
     if mode == "single":

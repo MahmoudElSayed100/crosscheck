@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Protocol, TypeVar
 
+import anthropic
 from pydantic import BaseModel, ValidationError
 
 from crosscheck.budget import Budget, Usage, cost_of
@@ -39,17 +40,30 @@ class AnthropicLLM:
     synthetic = False
 
     def __init__(self, settings: Settings, client=None):
-        from anthropic import AsyncAnthropic
-
         self.settings = settings
-        self.client = client or AsyncAnthropic(max_retries=2, timeout=settings.limits.call_timeout_s)
+        self.client = client or anthropic.AsyncAnthropic(max_retries=2, timeout=settings.limits.call_timeout_s)
+
+    def _billed(self, response, model: str) -> tuple[int, int, float]:
+        """Tokens and cost of a reply. With a server-side fallback every attempt is listed and billed."""
+        u = response.usage
+        attempts = [a for a in (getattr(u, "iterations", None) or []) if hasattr(a, "input_tokens")] or [u]
+        inp = out = 0
+        usd = 0.0
+        for a in attempts:
+            i = a.input_tokens + (a.cache_read_input_tokens or 0) + (a.cache_creation_input_tokens or 0)
+            inp += i
+            out += a.output_tokens
+            usd += cost_of(self.settings, getattr(a, "model", None) or response.model or model, i, a.output_tokens)
+        return inp, out, usd
 
     async def complete(self, role, system, prompt, schema, budget, max_tokens=4000):
         model = self.settings.models[role]
         in_est = estimate_tokens(system + prompt) + 1500  # schema overhead
-        worst = cost_of(self.settings, model, in_est, max_tokens)
+        fallback = "sonnet" in model  # a fallback model may cost more, so reserve at the dearest price
+        worst = cost_of(self.settings, "default" if fallback else model, in_est, max_tokens)
         budget.reserve(worst, in_est + max_tokens)
-        usage = Usage()
+        # Until a reply says otherwise, assume the whole reservation was billed (timeouts, cut-off output).
+        usage = Usage(in_est, max_tokens, 0, worst)
         try:
             kwargs = dict(
                 model=model,
@@ -59,20 +73,22 @@ class AnthropicLLM:
                 output_format=schema,
                 output_config={"effort": "low"},
             )
-            if "sonnet" in model:  # server-side fallback if a safety classifier declines
+            if fallback:  # server-side fallback if a safety classifier declines
                 response = await self.client.beta.messages.parse(
                     betas=[FALLBACK_BETA], fallbacks="default", **kwargs
                 )
             else:
                 response = await self.client.messages.parse(**kwargs)
-            u = response.usage
-            inp = u.input_tokens + (u.cache_read_input_tokens or 0) + (u.cache_creation_input_tokens or 0)
-            usage = Usage(inp, u.output_tokens, 0, cost_of(self.settings, response.model, inp, u.output_tokens))
-        except ValidationError as e:  # output cut off or off-schema; charge the worst case
-            usage = Usage(in_est, max_tokens, 0, worst)
+            inp, out, usd = self._billed(response, model)
+            usage = Usage(inp, out, 0, usd)
+        except anthropic.APIStatusError as e:
+            if e.status_code < 500:  # refused at the door: nothing was generated
+                usage = Usage()
+            raise
+        except ValidationError as e:
             raise LLMError(f"{role}: reply did not match the schema") from e
         finally:
-            budget.settle(worst, in_est + max_tokens, usage)
+            budget.settle(worst, in_est + max_tokens, usage, role)
         if response.stop_reason != "end_turn" or response.parsed_output is None:
             raise LLMError(f"{role}: no usable output (stop_reason={response.stop_reason})")
         return response.parsed_output, usage
@@ -83,7 +99,7 @@ class AnthropicLLM:
         in_est, max_tokens = 30_000, 1000
         worst = cost_of(self.settings, model, in_est, max_tokens) + self.settings.search_price_usd
         budget.reserve(worst, in_est + max_tokens)
-        usage = Usage()
+        usage = Usage(in_est, max_tokens, 1, worst)
         try:
             response = await self.client.messages.create(
                 model=model,
@@ -101,8 +117,12 @@ class AnthropicLLM:
                 cost_of(self.settings, response.model, u.input_tokens, u.output_tokens)
                 + searches * self.settings.search_price_usd,
             )
+        except anthropic.APIStatusError as e:
+            if e.status_code < 500:
+                usage = Usage()
+            raise
         finally:
-            budget.settle(worst, in_est + max_tokens, usage)
+            budget.settle(worst, in_est + max_tokens, usage, "search")
         results = []
         for block in response.content:
             if block.type == "web_search_tool_result":

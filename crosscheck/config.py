@@ -24,7 +24,7 @@ class ReaderCfg(BaseModel):
 
 
 class LimitsCfg(BaseModel):
-    max_subquestions: int = 5
+    max_subquestions: int = 6
     pages_per_search: int = 2
     claims_per_search: int = 3
     max_recheck_rounds: int = 2
@@ -36,7 +36,7 @@ class LimitsCfg(BaseModel):
 
 class BudgetCfg(BaseModel):
     max_usd: float = 1.5
-    max_tokens: int = 600_000
+    max_tokens: int = 1_000_000
     max_seconds: float = 600
 
 

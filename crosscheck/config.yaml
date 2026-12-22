@@ -28,7 +28,7 @@ reader:
   user_agent: "CrosscheckResearchBot/0.1 (research demo)"
 
 limits:
-  max_subquestions: 5
+  max_subquestions: 6
   pages_per_search: 2
   claims_per_search: 3
   max_recheck_rounds: 2
@@ -39,7 +39,7 @@ limits:
 
 budget:                        # hard caps for one run
   max_usd: 1.50
-  max_tokens: 600000
+  max_tokens: 1000000
   max_seconds: 600
 
 batch:

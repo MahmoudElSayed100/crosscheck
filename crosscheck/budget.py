@@ -35,6 +35,7 @@ class Budget:
         self.spent = spent or Usage()
         self.reserved_usd = 0.0
         self.reserved_tokens = 0
+        self.on_spend = None  # told about each call exactly once, with what that call alone cost
         self.hold_usd = 0.0  # kept back for the writer, so a run that runs short can still report
         self._t0 = time.monotonic() - elapsed
 
@@ -57,10 +58,12 @@ class Budget:
         self.reserved_usd += usd
         self.reserved_tokens += tokens
 
-    def settle(self, reserved_usd: float, reserved_tokens: int, actual: Usage) -> None:
+    def settle(self, reserved_usd: float, reserved_tokens: int, actual: Usage, role: str = "") -> None:
         self.reserved_usd -= reserved_usd
         self.reserved_tokens -= reserved_tokens
         self.spent.input_tokens += actual.input_tokens
         self.spent.output_tokens += actual.output_tokens
         self.spent.searches += actual.searches
         self.spent.cost_usd += actual.cost_usd
+        if self.on_spend:
+            self.on_spend(role, actual)

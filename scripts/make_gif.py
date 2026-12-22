@@ -43,12 +43,18 @@ def main() -> None:
         page.get_by_role("button", name="Pause replay").click()
         frames = SECONDS * FPS
         slider = page.get_by_label("Replay position")
+        first = min(8, total)  # skip the empty board at the start
         for i in range(frames):
-            position = max(1, round(total * min(1.0, i / (frames - 3 * FPS))))
+            share = min(1.0, i / (frames - 4 * FPS))
+            position = first + round((total - first) * share)
             slider.fill(str(position))
-            if position == total:  # end on the report
-                page.locator(".pipeline").scroll_into_view_if_needed()
-            page.wait_for_timeout(60)
+            # follow the action: the newest lane (the rechecks appear below), then back to the report
+            page.evaluate("""(done) => {
+                const target = done ? document.querySelector('.pipeline')
+                                    : [...document.querySelectorAll('.lane')].at(-1);
+                target?.scrollIntoView({ block: done ? 'center' : 'end' });
+            }""", position == total)
+            page.wait_for_timeout(420)  # let cards and stamps finish animating
             page.screenshot(path=f"{tmp}/{i:04d}.jpg", type="jpeg", quality=90)
         browser.close()
         out = ROOT / "docs" / "demo.gif"

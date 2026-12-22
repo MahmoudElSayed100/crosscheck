@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -22,6 +23,29 @@ def data_dir() -> Path:
     path = Path(os.environ.get("CROSSCHECK_DATA", "data"))
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+class Ledger:
+    """What has been spent on paid batches, kept on disk so the cap holds across launches and failures."""
+
+    def __init__(self, path: Path | None = None):
+        self.path = path or data_dir() / "spend.jsonl"
+
+    def add(self, label: str, usd: float) -> None:
+        if usd:
+            with open(self.path, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"label": label, "usd": round(usd, 6)}) + "\n")
+
+    def total(self) -> float:
+        if not self.path.exists():
+            return 0.0
+        return sum(json.loads(line)["usd"] for line in self.path.read_text(encoding="utf-8").splitlines() if line)
+
+
+def recordings_dir() -> Path:
+    """The repository's recordings when run from a checkout, so `pip install .` cannot hide them away."""
+    local = Path("crosscheck/recordings")
+    return local if local.is_dir() else RECORDINGS
 
 
 def has_key() -> bool:

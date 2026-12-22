@@ -1,4 +1,5 @@
-# The public demo: a static site that only replays recorded runs, so it costs nothing to host.
+# The public demo: a static site that only replays saved event logs, so it costs nothing to host.
+# Turn Pages on first: Settings, Pages, Source "GitHub Actions".
 name: Deploy demo
 on:
   push:
@@ -25,7 +26,6 @@ jobs:
         working-directory: web
       - run: cp -r crosscheck/recordings crosscheck/static/recordings
       - uses: actions/configure-pages@v5
-        with: { enablement: true }
       - uses: actions/upload-pages-artifact@v3
         with: { path: crosscheck/static }
       - id: deploy
