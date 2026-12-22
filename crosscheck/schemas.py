@@ -47,3 +47,19 @@ class Report(Strict):
     short_answer: list[Sentence]
     details: list[Sentence]
     disagreements: list[Sentence]
+
+
+class Queries(Strict):
+    queries: list[str]
+
+
+class SoloClaim(Strict):
+    claim_id: str
+    text: str
+    source_id: str
+    quote: str
+
+
+class SoloAnswer(Strict):
+    claims: list[SoloClaim]
+    report: Report

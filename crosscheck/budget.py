@@ -35,6 +35,7 @@ class Budget:
         self.spent = spent or Usage()
         self.reserved_usd = 0.0
         self.reserved_tokens = 0
+        self.hold_usd = 0.0  # kept back for the writer, so a run that runs short can still report
         self._t0 = time.monotonic() - elapsed
 
     @property
@@ -48,7 +49,7 @@ class Budget:
         """Set aside the worst case for a call, so parallel calls cannot overshoot together."""
         if self.remaining_seconds() <= 0:
             raise BudgetExceeded("time limit reached")
-        if self.spent.cost_usd + self.reserved_usd + usd > self.limits.max_usd:
+        if self.spent.cost_usd + self.reserved_usd + self.hold_usd + usd > self.limits.max_usd:
             raise BudgetExceeded("cost limit reached")
         used = self.spent.input_tokens + self.spent.output_tokens
         if used + self.reserved_tokens + tokens > self.limits.max_tokens:

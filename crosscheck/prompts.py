@@ -52,6 +52,8 @@ WRITER = (
 SINGLE = (
     "You research a question alone. From the pages given, answer it. short_answer: 1 to 3 sentences. "
     "details: up to 8 sentences. disagreements: any points where the pages conflict. Each sentence cites "
-    "ids from the claims list you also return. Each claim has a source_id and a quote copied exactly from "
-    "that source. " + DATA_RULE
+    "ids from the claims list you also return (give them ids c1, c2, ...). Each claim is one factual "
+    "sentence with the source_id it came from and a quote copied exactly from that source. " + DATA_RULE
 )
+
+SOLO_QUERIES = "Give up to 3 web search queries that would let you answer the question."
