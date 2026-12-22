@@ -78,13 +78,14 @@ button:disabled { opacity: 0.6; cursor: default; }
 .report .lead { font-family: var(--serif); font-size: 1.3rem; }
 .report p, .report li { max-width: 72ch; }
 .partial { color: var(--warn); font-weight: 600; }
-.cite { position: relative; display: inline-block; }
+.report p, .report li { position: relative; }
+.cite { display: inline-block; }
 .cite button { min-height: 0; padding: 0 5px; margin-left: 2px; font: 600 0.72rem/1.6 system-ui, sans-serif;
   vertical-align: super; border-radius: 5px; }
 .cite button.supported { border-color: var(--ok); color: var(--ok); }
 .cite button.disputed { border-color: var(--warn); color: var(--warn); }
-.tip { visibility: hidden; position: absolute; z-index: 5; bottom: 100%; left: 50%; translate: -50% 0;
-  width: min(320px, 80vw); background: var(--ink); color: var(--paper); border-radius: 8px; padding: 10px 12px;
+.tip { visibility: hidden; position: absolute; z-index: 5; top: 100%; left: 0;
+  width: min(420px, 100%); background: var(--ink); color: var(--paper); border-radius: 8px; padding: 10px 12px;
   font: 0.82rem/1.45 system-ui, sans-serif; text-align: left; display: grid; gap: 6px; }
 .tip-source { opacity: 0.75; }
 .cite:hover .tip, .cite:focus-within .tip { visibility: visible; }
@@ -131,7 +132,7 @@ blockquote.counter { border-color: var(--warn); }
   .meter div { min-width: 90px; }
   .pipeline strong { font-size: 0.85rem; }
   .report { padding: 16px; }
-  .tip { position: fixed; left: 12px; right: 12px; bottom: 12px; translate: none; width: auto; }
+  .tip { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

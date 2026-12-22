@@ -194,3 +194,15 @@ async def test_recheck_reads_a_different_page_and_drops_repeated_evidence(settin
     assert {c["url"] for c in first} == {"https://a.test/tower"}
     assert again and all(c["url"] != state["claims"][c["parent_claim"]]["url"] for c in again)
     assert all(s["status"] in ("done", "failed") for s in state["searches"].values())
+
+
+async def test_a_dispute_the_writer_ignores_is_still_shown(settings):
+    other = "The tower is 312 metres tall according to an older guide."
+    reader = FakeReader({"https://a.test/tower": FACT + "\n" + "padding " * 40,
+                         "https://b.test/tower": "The tower is very tall.\n" + other})
+    judge = Judgement(reason="r", supports="yes", contradiction=True, contradicting_quote=other)
+    settings.limits.pages_per_search = 1
+    state = await run(settings, FakeLLM(settings, {Judgement: lambda p: judge}), reader=reader)
+    disputed = {i for i, c in state["claims"].items() if c["verdict"] == "disputed"}
+    assert disputed
+    assert disputed <= {i for s in state["report"]["disagreements"] for i in s["claim_ids"]}

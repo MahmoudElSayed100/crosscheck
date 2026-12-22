@@ -245,10 +245,17 @@
     ]
    }
   ],
-  "disagreements": [],
+  "disagreements": [
+   {
+    "text": "Sources disagree on this: The tower is 330 metres tall according to its operator.",
+    "claim_ids": [
+     "s0-0-c0"
+    ]
+   }
+  ],
   "by": "writer",
   "partial": null
  },
  "round": 2,
- "elapsed": 0.035
+ "elapsed": 0.027
 }

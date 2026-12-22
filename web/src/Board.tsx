@@ -61,6 +61,7 @@ function Lane({ search, state, numbers }: { search: Search; state: State; number
         <span aria-hidden="true">⌕ </span>
         {search.query}
       </p>
+      {search.status === "done" && !claims.length && <p className="query">No new evidence found.</p>}
       <ul>
         {claims.map((c) => (
           <ClaimCard key={c.claim_id} claim={c} state={state} number={numbers.get(c.claim_id)!} />

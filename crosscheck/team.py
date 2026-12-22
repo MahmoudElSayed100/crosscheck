@@ -290,6 +290,7 @@ class Run:
             try:
                 draft = await self.ask("writer", prompts.WRITER, prompt, Report, WRITER_TOKENS)
                 report = {**clean_report(draft, set(usable), set(disputed)), "by": "writer"}
+                add_unmentioned_disputes(report, disputed)
             except (LLMError, BudgetExceeded) as e:
                 self.log.emit("agent_failed", agent="writer", error=str(e))
         if report is None:
@@ -383,6 +384,15 @@ def clean_report(draft: Report, supported: set[str], disputed: set[str]) -> dict
         "details": keep(draft.details, supported),
         "disagreements": keep(draft.disagreements, disputed | supported),
     }
+
+
+def add_unmentioned_disputes(report: dict, disputed: dict) -> None:
+    """A dispute is never hidden just because the writer left it out."""
+    mentioned = {i for s in report["disagreements"] for i in s["claim_ids"]}
+    for claim_id, c in disputed.items():
+        if claim_id not in mentioned:
+            report["disagreements"].append(
+                {"text": f"Sources disagree on this: {c['text']}", "claim_ids": [claim_id]})
 
 
 def fallback_report(usable: dict, disputed: dict) -> dict:
