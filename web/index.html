@@ -3,11 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2310101d'/><path d='M8 17l5 5 11-12' fill='none' stroke='%238b7ff5' stroke-width='4'/></svg>" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307070d'/%3E%3Cpath d='M18 20L46 30L22 46' stroke='%23534ab7' stroke-width='2.5' fill='none'/%3E%3Ccircle cx='18' cy='20' r='6' fill='%238b7ff5'/%3E%3Ccircle cx='46' cy='30' r='6' fill='%238b7ff5'/%3E%3Ccircle cx='22' cy='46' r='6' fill='%238b7ff5'/%3E%3C/svg%3E">
     <meta name="theme-color" content="#07070d" />
     <meta name="description" content="A team of AI research agents that argues with itself. A Skeptic stamps every claim before it can reach the report." />
     <title>Crosscheck: a research team that argues with itself</title>
+    <!-- before anything is painted, so a light visitor never sees a dark flash -->
+    <script>try{if(localStorage.getItem("elsayed-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
   </head>
   <body>
     <div id="root"></div>

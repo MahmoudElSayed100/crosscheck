@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { claimDomId, claimNumbers } from "./Board";
-import { glide } from "./motion";
+import { glide } from "./page";
 import { hostOf, Sentence, State } from "./reducer";
 
 function Citation({ id, number, state }: { id: string; number: number; state: State }) {

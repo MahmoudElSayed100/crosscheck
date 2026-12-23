@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { STAMP } from "./Board";
-import { glide } from "./motion";
+import { glide } from "./page";
 import { Claim, hostOf, State } from "./reducer";
 
 type Point = { x: number; y: number };
@@ -154,7 +154,7 @@ function Desk({ state, claim, number }: { state: State; claim: Claim | null; num
       <div className="desk final" key="final">
         <p className="desk-tag">writer: checked claims only</p>
         <p className="desk-answer">{state.report.short_answer.map((s) => s.text).join(" ") || "Nothing survived the check."}</p>
-        <a className="btn ghost" href="#report" onClick={(e) => {
+        <a className="k-btn ghost" href="#report" onClick={(e) => {
           e.preventDefault();
           glide(document.getElementById("report"));
         }}>Read it with citations</a>

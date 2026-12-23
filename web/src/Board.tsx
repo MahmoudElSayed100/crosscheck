@@ -54,7 +54,7 @@ function Lane({ search, state, numbers }: { search: Search; state: State; number
   const round = Number(search.search_id.slice(1).split("-")[0]);
   const label = { searching: "Searching", reading: "Reading pages", done: "Done", failed: "Failed" };
   return (
-    <section className={`lane ${search.status}`} aria-label={`Searcher ${search.search_id}`}>
+    <section className={`k-card lane ${search.status}`} aria-label={`Searcher ${search.search_id}`}>
       <header>
         <span className="agent">{search.parent_claim ? `Recheck ${round}` : "Searcher"}</span>
         <span className="status">{label[search.status]}</span>
@@ -103,7 +103,7 @@ export function Pipeline({ state }: { state: State }) {
     },
   ];
   return (
-    <ol className="sr-only" aria-label="Team progress">
+    <ol className="k-sr" aria-label="Team progress">
       {steps.map((s) => (
         <li key={s.name} aria-current={s.active || undefined}>
           <strong>{s.name}</strong>

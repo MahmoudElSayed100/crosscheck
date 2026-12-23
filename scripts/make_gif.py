@@ -34,10 +34,10 @@ def main() -> None:
     run_id = sys.argv[1] if len(sys.argv) > 1 else best["run_id"]
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROME_PATH"))
-        page = browser.new_page(viewport={"width": 1140, "height": 720})
+        page = browser.new_page(viewport={"width": 1140, "height": 800})
         page.goto(URL)
         page.get_by_label("Replay position").wait_for()
-        page.add_style_tag(content="html { scroll-behavior: auto !important } .nav { display: none }")
+        page.add_style_tag(content="html { scroll-behavior: auto !important } .k-nav { display: none }")
         if len(index) > 1:
             page.locator(".picker select").select_option(run_id)
         page.locator(".console").evaluate("e => e.scrollIntoView({ block: 'center' })")
