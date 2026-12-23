@@ -1,6 +1,6 @@
 import { Claim, hostOf, safeUrl, Search, State } from "./reducer";
 
-const STAMP: Record<string, string> = {
+export const STAMP: Record<string, string> = {
   supported: "✓ Supported",
   disputed: "≠ Disputed",
   unsupported: "✕ Unsupported",
@@ -103,9 +103,9 @@ export function Pipeline({ state }: { state: State }) {
     },
   ];
   return (
-    <ol className="pipeline" aria-label="Team progress">
+    <ol className="sr-only" aria-label="Team progress">
       {steps.map((s) => (
-        <li key={s.name} className={s.active ? "active" : s.note ? "used" : ""} aria-current={s.active || undefined}>
+        <li key={s.name} aria-current={s.active || undefined}>
           <strong>{s.name}</strong>
           <span>{s.active ? "working…" : s.note || "waiting"}</span>
         </li>

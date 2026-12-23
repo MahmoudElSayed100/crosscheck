@@ -1,4 +1,4 @@
-"""Write the fixture shared by the Python and TypeScript reducers. Made with the test double, not a real run."""
+"""Write the fixture shared by the Python and TypeScript reducers. Made with the test double."""
 
 import asyncio
 import json

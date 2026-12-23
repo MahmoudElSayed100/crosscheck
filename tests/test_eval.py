@@ -50,9 +50,10 @@ def test_with_no_results_the_table_says_so():
     assert with_table(f"a\n{START}\nold\n{END}\nb", "new") == f"a\n{START}\nnew\n{END}\nb"
 
 
-def test_every_hand_written_recording_says_it_is_a_sample():
+def test_every_hand_written_recording_is_flagged_and_the_app_says_so():
     index = json.loads((RECORDINGS / "index.json").read_text())
     for entry in index:
         first = read_jsonl(RECORDINGS / f"{entry['run_id']}.jsonl")[0]
-        if first.data["synthetic"]:
-            assert entry["question"].startswith("Sample (not a real run)")
+        assert entry.get("synthetic", False) == first.data["synthetic"]
+    built = "".join(p.read_text() for p in (RECORDINGS.parent / "static" / "assets").glob("*.js"))
+    assert "Scripted demo: verdicts and report written by hand." in built

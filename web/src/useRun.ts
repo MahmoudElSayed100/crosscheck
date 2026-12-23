@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Event, playbackDelay, replay } from "./reducer";
+import { dwell, Event, playbackDelay, replay } from "./reducer";
 
 export interface Recording {
   run_id: string;
@@ -9,6 +9,7 @@ export interface Recording {
   unsupported: number;
   cost_usd: number;
   seconds: number;
+  synthetic?: boolean;
 }
 
 export function parseJsonl(text: string): Event[] {
@@ -83,15 +84,18 @@ export function useRun() {
       setPlaying(false);
       return;
     }
-    const timer = setTimeout(() => setPosition((p) => p + 1), playbackDelay(events, position, speed));
+    const timer = setTimeout(() => setPosition((p) => p + 1), playbackDelay(events, position, speed) + dwell(events, position, speed));
     return () => clearTimeout(timer);
   }, [playing, position, events, speed]);
 
   const shown = live ? events.length : position;
   const state = useMemo(() => replay(events.slice(0, shown)), [events, shown]);
 
+  const latest = events[shown - 1];
+
   return {
     state,
+    last: { type: latest?.type ?? "", claim: (latest?.data.claim_id as string) ?? null },
     total: events.length,
     position: shown,
     playing,
@@ -104,6 +108,10 @@ export function useRun() {
     seek(n: number) {
       setPlaying(false);
       setPosition(n);
+    },
+    start() {
+      setPosition(1);
+      setPlaying(true);
     },
     toggle() {
       if (!playing && position >= events.length) setPosition(1);

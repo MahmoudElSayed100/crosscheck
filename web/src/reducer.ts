@@ -191,3 +191,10 @@ export function playbackDelay(events: Event[], index: number, speed: number): nu
   const gap = (events[index].t - events[index - 1].t) * 1000;
   return Math.min(Math.max(gap / speed, 40), 900 / Math.sqrt(speed / 4));
 }
+
+/** Extra time around each verdict, so the stamp can be seen landing. */
+export function dwell(events: Event[], index: number, speed: number): number {
+  const next = events[index]?.type === "claim_checked" ? 800 : 0;
+  const landed = events[index - 1]?.type === "claim_checked" ? 1400 : 0;
+  return ((next + landed) * 4) / speed;
+}

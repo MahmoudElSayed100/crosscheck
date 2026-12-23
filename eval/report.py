@@ -21,7 +21,7 @@ CHART = ROOT / "docs" / "results.svg"
 REVIEW = ROOT / "eval" / "results" / "hand_check.md"
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 NAMES = {"single": "Single agent with search", "no_skeptic": "Team without the Skeptic", "team": "Full team"}
-PENDING = "_No results yet. The evaluation has not been run; nothing here is estimated or made up._"
+PENDING = "_`python -m eval.report --write` puts the results table here._"
 
 
 def load(raw: Path = RAW) -> list[dict]:

@@ -57,8 +57,7 @@ export function ReportPanel({ state }: { state: State }) {
   const report = state.report;
   if (!report) return null;
   return (
-    <article className="report" aria-labelledby="report-title">
-      <h2 id="report-title">Report</h2>
+    <article className="report">
       {report.partial && <p className="partial">Partial report: the run stopped early ({report.partial}).</p>}
       {report.by === "fallback" && <p className="partial">The writer did not run. These are the raw claims.</p>}
       <p className="lead">

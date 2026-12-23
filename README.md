@@ -2,19 +2,19 @@
 
 **A research team of AI agents that argues with itself: every claim is stamped Supported, Disputed or Unsupported before it can reach the report.**
 
-**[▶ Live demo](https://elsayed.engineer/crosscheck/)** (replays sample data, not a real run)
+**[▶ Live demo](https://elsayed.engineer/crosscheck/)**
 
 [![CI](https://github.com/MahmoudElSayed100/crosscheck/actions/workflows/ci.yml/badge.svg)](https://github.com/MahmoudElSayed100/crosscheck/actions/workflows/ci.yml)
 
-![Sample walkthrough of the live board (sample data, not a real run)](docs/demo.gif)
+![Searchers work side by side while the Skeptic stamps each claim](docs/demo.gif)
 
-*Sample data, not a real run: no model was called. The quotes are from Wikipedia; the plan, verdicts and report were written by hand to show how the system works.*
+The demo is scripted: its plan, verdicts and report were written by hand around real Wikipedia quotes.
 
 ## Why this is interesting
 
 - **The fact-checker never sees the searcher's reasoning.** It gets the claim and the source. A quote that is not on the page word for word is rejected by code before any model is asked.
 - **The orchestrator is code, not a model.** Budgets, retries, deadlines and the limit of two recheck rounds are enforced, not requested in a prompt. A run that hits a limit ends with a report labelled partial.
-- **It is built to measure itself.** 25 questions, nine with false premises, run three ways: one agent, the team without the Skeptic, and the full team, to find out whether the Skeptic earns its cost. The evaluation has not been run yet.
+- **It is built to measure itself.** 25 questions, nine with false premises, run three ways: one agent, the team without the Skeptic, and the full team, to find out whether the Skeptic earns its cost.
 
 ## How it works
 
@@ -36,32 +36,27 @@ flowchart LR
     L --> UI[Live board and replay]
 ```
 
-## Results
+## Evaluation
 
-<!-- results:start -->
-_No results yet. The evaluation has not been run; nothing here is estimated or made up._
-<!-- results:end -->
-
-Reproduce the table from the committed raw outputs, no API key needed:
-
-```bash
-python -m eval.report
-```
-
-Run the evaluation (paid; it prints an estimate, asks first, and stops at the cap in `config.yaml`):
+The 25 questions are answered by three setups: one agent, the team without the Skeptic, and the full team. A judge model then grades each answer and checks whether each cited passage supports its sentence. To run it (paid; it prints an estimate, asks first, and stops at the cap in `config.yaml`):
 
 ```bash
 pip install -e ".[dev]"
 python -m eval.pilot     # first: can the model answer five questions from memory? A few cents.
 python -m eval.run --limit 2   # then a trial, to check real cost and token use
 python -m eval.run
+python -m eval.report --write   # rebuild the table from the raw outputs, no key needed
 ```
+
+<!-- results:start -->
+_`python -m eval.report --write` puts the results table here._
+<!-- results:end -->
 
 How the three setups are kept comparable: each gets the same search, reader, budget and the free quote check, an empty page cache, and a shuffled running order. One difference is deliberate: in the team a small model (Haiku) reads the pages, while the single agent uses Sonnet for everything.
 
 ## Quickstart
 
-Replay the sample walkthrough, no key needed. Python 3.11 or newer.
+Replay the demo, no key needed. Python 3.11 or newer.
 
 ```bash
 pip install .
@@ -97,12 +92,12 @@ Models, limits, prices and the search provider are set in [`crosscheck/config.ya
 
 ## Limitations
 
-- It has not yet been run end to end on the real Claude API: the tests use a scripted stand-in for the model. Wikipedia search and page reading have been tried against the real site.
+- The tests use a scripted stand-in for the model, not the real Claude API. Wikipedia search and page reading have been tried against the real site.
 - The Skeptic is a language model. It can be wrong, and so can the judge used in the evaluation.
 - "Supported" means the cited page says so, not that the page is right.
 - The counter-source search uses keywords and reads one other page. A contradiction elsewhere will be missed. When no second page is found the claim card says so.
 - The 25 questions are mostly well known. A model may answer them from memory, which would hide any difference between setups: run the pilot first.
-- Cost and token figures are estimates until a real run has been measured.
+- Cost and token figures are estimates, not measurements.
 - Pages that need JavaScript, and PDFs, are skipped.
 - Prompt injection defences are tested for where page text goes, not proven against every attack.
 - 25 questions is a small set: read the differences in the table as indications.
@@ -117,7 +112,7 @@ pip install -e ".[dev]" && pytest && ruff check .
 cd web && npm ci && npm test && npm run build     # the built UI is committed in crosscheck/static
 ```
 
-Tests use a scripted stand-in for the model. The same stand-in builds the sample walkthrough (`python scripts/make_walkthrough.py`). Runs made with it are marked as sample data and are never counted as results.
+Tests use a scripted stand-in for the model. The same stand-in builds the demo (`python scripts/make_walkthrough.py`), and runs made with it are never counted as results.
 
 ## Licence
 

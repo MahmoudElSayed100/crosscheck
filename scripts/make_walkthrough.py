@@ -1,8 +1,8 @@
-"""Build the sample walkthrough shown in the demo. NOT a real run: no model is called.
+"""Build the scripted demo. No model is called.
 
 The page sentences are real quotations from Wikipedia (CC BY-SA 4.0). The plan, claims, verdicts and report
 are written by hand, then pushed through the real orchestrator so the screen shows how the pieces fit.
-The event log is marked synthetic, and the app labels it as sample data.
+The event log is marked synthetic, and the app says the demo is scripted.
 """
 
 from __future__ import annotations
@@ -122,7 +122,7 @@ async def main():
     settings = load_settings()
     settings.limits.pages_per_search = 1
     llm = FakeLLM(settings, {Plan: plan, Findings: findings, Judgement: judge, Report: report})
-    log = EventLog("sample-everest")
+    log = EventLog("demo-everest")
     state = await run_research(QUESTION, settings, llm, Search(), Reader(dict(PAGES)), log=log)
 
     # No model ran, so there is no usage, cost or timing to show. Events are evenly spaced for playback.
@@ -130,12 +130,12 @@ async def main():
     for seq, event in enumerate(events):
         event.seq, event.t = seq, round(seq * 0.8, 1)
     events[0].data.pop("models")
-    write_jsonl(RECORDINGS / "sample-everest.jsonl", events)
+    write_jsonl(RECORDINGS / "demo-everest.jsonl", events)
 
     verdicts = [c["verdict"] for c in state["claims"].values()]
     index_path = RECORDINGS / "index.json"
-    index = [r for r in json.loads(index_path.read_text()) if r["run_id"] != "sample-everest"]
-    index.append({"run_id": "sample-everest", "question": f"Sample (not a real run): {QUESTION}",
+    index = [r for r in json.loads(index_path.read_text()) if r["run_id"] != "demo-everest"]
+    index.append({"run_id": "demo-everest", "question": QUESTION,
                   "status": state["status"], "claims": len(verdicts), "disputed": verdicts.count("disputed"),
                   "unsupported": verdicts.count("unsupported"), "cost_usd": 0, "seconds": 0, "synthetic": True})
     index_path.write_text(json.dumps(index, indent=2) + "\n")
