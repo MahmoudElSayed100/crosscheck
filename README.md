@@ -2,6 +2,8 @@
 
 **A research team of AI agents that argues with itself: every claim is stamped Supported, Disputed or Unsupported before it can reach the report.**
 
+**[▶ Live demo](https://mahmoudelsayed100.github.io/crosscheck/)** (replays sample data, not a real run)
+
 [![CI](https://github.com/MahmoudElSayed100/crosscheck/actions/workflows/ci.yml/badge.svg)](https://github.com/MahmoudElSayed100/crosscheck/actions/workflows/ci.yml)
 
 ![Sample walkthrough of the live board (sample data, not a real run)](docs/demo.gif)
