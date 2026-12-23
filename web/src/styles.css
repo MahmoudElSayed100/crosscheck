@@ -239,6 +239,10 @@ footer a:hover { color: var(--violet); }
   .theatre { grid-template-columns: minmax(0, 1fr); }
   .graph { max-width: 460px; margin: 0 auto; }
   .bench { border-left: 0; border-top: 1px solid var(--line); min-height: 490px; padding: 22px; align-items: start; }
+  /* the stamp lands beside the claim, so it is on screen together with the graph */
+  .desk { display: flex; flex-direction: column; align-items: flex-start; }
+  .slam { order: 1; margin: -2px 6px 18px auto; }
+  .exhibit, .desk-reason { order: 2; }
 }
 @media (max-width: 640px) {
   .nav { padding: 12px 18px; }

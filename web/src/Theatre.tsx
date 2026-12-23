@@ -50,14 +50,14 @@ function Graph({ state, judged }: { state: State; judged: string | null }) {
   const planned = state.sub_questions.length || 3;
   const slots = Math.max(searches.length, planned);
 
-  const [w, h] = narrow ? [360, 400] : [660, 460];
+  const [w, h] = narrow ? [360, 336] : [660, 460];
   const spot = (along: number, across: number): Point => (narrow ? { x: across, y: along } : { x: along, y: across });
   const middle = narrow ? 180 : 215;
-  const planner = spot(narrow ? 32 : 56, middle);
-  const skeptic = spot(narrow ? 232 : 440, middle);
-  const writer = spot(narrow ? 345 : 604, middle);
+  const planner = spot(narrow ? 28 : 56, middle);
+  const skeptic = spot(narrow ? 198 : 440, middle);
+  const writer = spot(narrow ? 292 : 604, middle);
   const span = narrow ? 330 : 390;
-  const searcher = (i: number) => spot(narrow ? 118 : 235, middle - span / 2 + (span * (i + 0.5)) / slots);
+  const searcher = (i: number) => spot(narrow ? 94 : 235, middle - span / 2 + (span * (i + 0.5)) / slots);
   const r = slots > 6 ? 13 : 18;
 
   const curve = (a: Point, b: Point, bend = 0) => {
@@ -77,7 +77,7 @@ function Graph({ state, judged }: { state: State; judged: string | null }) {
   const inReport = claims.filter((c) => cited.has(c.claim_id));
   const place = (c: Claim, i: number): Point => {
     if (cited.has(c.claim_id)) return around(writer, 42, inReport.indexOf(c), inReport.length, narrow ? Math.PI / 4 : 0);
-    if (c.verdict) return around(skeptic, 54, i, Math.max(claims.length, 6));
+    if (c.verdict) return around(skeptic, 54, i, Math.max(claims.length, 6), narrow ? Math.PI / 6 : 0);
     const from = searcher(searches.findIndex((s) => s.search_id === c.search_id));
     const mates = claims.filter((m) => m.search_id === c.search_id);
     const share = 0.36 + 0.16 * mates.indexOf(c);
