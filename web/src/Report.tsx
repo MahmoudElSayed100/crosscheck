@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { claimDomId, claimNumbers } from "./Board";
+import { glide } from "./motion";
 import { hostOf, Sentence, State } from "./reducer";
 
 function Citation({ id, number, state }: { id: string; number: number; state: State }) {
@@ -9,9 +10,8 @@ function Citation({ id, number, state }: { id: string; number: number; state: St
   const show = () => {
     const card = document.getElementById(claimDomId(id));
     if (!card) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     card.querySelector("details")?.setAttribute("open", "");
-    card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    glide(card, true);
     card.focus({ preventScroll: true });
   };
   return (

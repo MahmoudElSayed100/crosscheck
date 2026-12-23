@@ -1,11 +1,17 @@
-import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
-import { Backdrop, DotTitle } from "./Backdrop";
+import { FormEvent, MouseEvent, ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { Backdrop, Cursor, DotTitle } from "./Backdrop";
 import { Board, Pipeline } from "./Board";
+import { Decode, Glitch, Prompt, Typed } from "./Flourish";
+import { glide, smoothWheel, still } from "./motion";
 import { ReportPanel } from "./Report";
-import { Theatre } from "./Theatre";
+import { Terminal } from "./Terminal";
+import { ICONS, Theatre } from "./Theatre";
 import { Recording, useRun } from "./useRun";
 
 const REPO = "https://github.com/MahmoudElSayed100/crosscheck";
+
+const SECTIONS = ["team", "evidence", "report", "design"];
+const LINES = ["> one plans, many search, one doubts", "> no quote, no claim", "> disputed? look again, somewhere else"];
 
 const IDEAS = [
   ["The Skeptic works blind", "It sees the claim and the source, never the searcher's reasoning, so it cannot be talked into agreeing."],
@@ -14,12 +20,22 @@ const IDEAS = [
   ["Web pages are data", "Page text is fenced off as evidence, and the agents that read it have no tools to misuse."],
 ];
 
-function Stage({ id, tag, title, dim, children }: { id: string; tag: string; title: string; dim: string; children: ReactNode }) {
+function Stage({ id, icon, tag, title, dim, children }: {
+  id: string; icon: keyof typeof ICONS; tag: string; title: string; dim: string; children: ReactNode;
+}) {
   return (
     <section className="stage" id={id} aria-labelledby={`${id}-title`}>
-      <p className="stage-tag">{tag}</p>
+      <svg className="stage-node" viewBox="0 0 24 24" aria-hidden="true">
+        <path d={ICONS[icon]} />
+      </svg>
+      <p className="stage-tag">
+        <Decode>{tag}</Decode>
+      </p>
       <h2 id={`${id}-title`}>
-        {title} <span>{dim}</span>
+        <Decode>{title}</Decode>{" "}
+        <span className="dim">
+          <Decode>{dim}</Decode>
+        </span>
       </h2>
       {children}
     </section>
@@ -35,6 +51,7 @@ export default function App() {
   const [formError, setFormError] = useState("");
   const theatre = useRef<HTMLDivElement>(null);
   const started = useRef(false); // the replay starts by itself once, when it first comes into view
+  const [terminal, setTerminal] = useState(false);
   const { state } = run;
   const loaded = run.total > 0;
 
@@ -43,6 +60,7 @@ export default function App() {
     run.open(`recordings/${encodeURIComponent(id)}.jsonl`, autoplay);
   };
 
+  useEffect(smoothWheel, []);
   useEffect(() => {
     fetch("api/config")
       .then((r) => (r.ok ? r.json() : null))
@@ -59,7 +77,7 @@ export default function App() {
 
   useEffect(() => {
     if (!loaded || run.live || started.current || !theatre.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (still()) return;
     const seen = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting || started.current) return;
@@ -74,8 +92,7 @@ export default function App() {
 
   function watch() {
     started.current = true;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    theatre.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    glide(theatre.current);
     run.start();
   }
 
@@ -96,17 +113,37 @@ export default function App() {
     run.follow((await res.json()).run_id);
   }
 
+  function jump(e: MouseEvent<HTMLElement>) {
+    const link = (e.target as Element).closest('a[href^="#"]');
+    if (!link) return;
+    e.preventDefault();
+    const id = link.getAttribute("href")!.slice(1);
+    history.replaceState(null, "", `#${id}`);
+    glide(document.getElementById(id));
+  }
+  const openTerminal = useCallback((open: boolean) => setTerminal(open), []);
+  const controls = {
+    play: watch,
+    pause: run.pause,
+    go(section: string) {
+      const el = SECTIONS.includes(section) ? document.getElementById(section) : null;
+      glide(el);
+      return Boolean(el);
+    },
+    repo: REPO,
+  };
+
   const claims = Object.values(state.claims);
   const count = (v: string) => claims.filter((c) => c.verdict === v).length;
 
   return (
     <>
       <Backdrop />
+      <Cursor />
+      <Terminal open={terminal} setOpen={openTerminal} state={state} controls={controls} />
       <nav className="nav" aria-label="Main">
-        <a className="prompt" href="https://elsayed.engineer/">
-          mahmoud@ai:<b>~/crosscheck</b>$<i aria-hidden="true" />
-        </a>
-        <div className="links">
+        <Prompt sections={SECTIONS} />
+        <div className="links" onClick={jump}>
           <a href="#team">team</a>
           <a href="#evidence">evidence</a>
           <a href="#report">report</a>
@@ -116,8 +153,9 @@ export default function App() {
       </nav>
 
       <header className="hero">
-        <p className="pre">// MULTI-AGENT RESEARCH</p>
+        <Glitch>{"// MULTI-AGENT RESEARCH"}</Glitch>
         <DotTitle />
+        <Typed lines={LINES} />
         <p className="sub">
           A research team that argues with itself. Every claim faces a Skeptic and gets stamped before it can reach the report.
         </p>
@@ -128,11 +166,17 @@ export default function App() {
           <a className="btn ghost" href={REPO}>
             Read the code
           </a>
+          <button className="btn ghost" onClick={() => setTerminal(true)} aria-label="Open the terminal">
+            <span className="key-hint">
+              press <kbd>T</kbd>
+            </span>
+            open terminal
+          </button>
         </div>
       </header>
 
       <main>
-        <Stage id="team" tag="01 / CROSS-EXAMINE" title="One question," dim="a team that disagrees">
+        <Stage id="team" icon="planner" tag="01 / CROSS-EXAMINE" title="One question," dim="a team that disagrees">
           {canRun && (
             <form className="ask" onSubmit={ask}>
               <input
@@ -234,7 +278,7 @@ export default function App() {
         </Stage>
 
         {state.question && (
-          <Stage id="evidence" tag="02 / EVIDENCE" title="Every claim," dim="on the record">
+          <Stage id="evidence" icon="searcher" tag="02 / EVIDENCE" title="Every claim," dim="on the record">
             {!claims.length && <p className="empty">No claims yet.</p>}
             <Board state={state} />
             {state.failures.length > 0 && (
@@ -253,12 +297,12 @@ export default function App() {
         )}
 
         {state.question && (
-          <Stage id="report" tag="03 / REPORT" title="What survived" dim="the Skeptic">
+          <Stage id="report" icon="writer" tag="03 / REPORT" title="What survived" dim="the Skeptic">
             {state.report ? <ReportPanel state={state} /> : <p className="empty">The Writer is waiting for checked claims.</p>}
           </Stage>
         )}
 
-        <Stage id="design" tag="04 / DESIGN" title="Trust nothing" dim="by default">
+        <Stage id="design" icon="skeptic" tag="04 / DESIGN" title="Trust nothing" dim="by default">
           <div className="ideas">
             {IDEAS.map(([name, text]) => (
               <div key={name}>

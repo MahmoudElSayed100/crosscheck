@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { STAMP } from "./Board";
+import { glide } from "./motion";
 import { Claim, hostOf, State } from "./reducer";
 
 type Point = { x: number; y: number };
 
-const ICONS = {
+export const ICONS = {
   planner: "M12 4v5M12 9H5v5M12 9h7v5M12 9v5M3 14h4v4H3zM10 14h4v4h-4zM17 14h4v4h-4z",
   searcher: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 21 21",
   skeptic: "M9 13c0-3-2-4-2-6.500a5 5 0 0 1 10 0C17 9 15 10 15 13M5 13h14v4H5zM4 21h16",
@@ -153,7 +154,10 @@ function Desk({ state, claim, number }: { state: State; claim: Claim | null; num
       <div className="desk final" key="final">
         <p className="desk-tag">writer: checked claims only</p>
         <p className="desk-answer">{state.report.short_answer.map((s) => s.text).join(" ") || "Nothing survived the check."}</p>
-        <a className="btn ghost" href="#report">Read it with citations</a>
+        <a className="btn ghost" href="#report" onClick={(e) => {
+          e.preventDefault();
+          glide(document.getElementById("report"));
+        }}>Read it with citations</a>
       </div>
     );
   }

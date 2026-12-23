@@ -113,6 +113,9 @@ export function useRun() {
       setPosition(1);
       setPlaying(true);
     },
+    pause() {
+      setPlaying(false);
+    },
     toggle() {
       if (!playing && position >= events.length) setPosition(1);
       setPlaying(!playing);
