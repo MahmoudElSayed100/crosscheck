@@ -154,7 +154,8 @@ function Desk({ state, claim, number }: { state: State; claim: Claim | null; num
       <div className="desk final" key="final">
         <p className="desk-tag">writer: checked claims only</p>
         <p className="desk-answer">{state.report.short_answer.map((s) => s.text).join(" ") || "Nothing survived the check."}</p>
-        <a className="k-btn ghost" href="#report" onClick={(e) => {
+        {/* a mouse shortcut: this panel is hidden from screen readers, and the header has the same link */}
+        <a className="k-btn ghost" href="#report" tabIndex={-1} onClick={(e) => {
           e.preventDefault();
           glide(document.getElementById("report"));
         }}>Read it with citations</a>

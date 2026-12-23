@@ -151,7 +151,7 @@ export default function App() {
           <a className="k-btn ghost" href={REPO}>
             Read the code
           </a>
-          <button className="k-btn ghost" onClick={openTerminal} aria-label="Open the terminal">
+          <button className="k-btn ghost" onClick={openTerminal}>
             <span className="k-mouse">
               press <kbd className="k-key">T</kbd>
             </span>
