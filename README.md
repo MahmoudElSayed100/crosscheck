@@ -2,7 +2,7 @@
 
 **A research team of AI agents that argues with itself: every claim is stamped Supported, Disputed or Unsupported before it can reach the report.**
 
-<!-- live demo link and CI badge go here when the repository is published -->
+[![CI](https://github.com/MahmoudElSayed100/crosscheck/actions/workflows/ci.yml/badge.svg)](https://github.com/MahmoudElSayed100/crosscheck/actions/workflows/ci.yml)
 
 ![Sample walkthrough of the live board (sample data, not a real run)](docs/demo.gif)
 
